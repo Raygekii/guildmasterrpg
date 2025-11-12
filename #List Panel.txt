@@ -1,0 +1,528 @@
+// ===== GAME DATA =====
+gameState = {
+  gold: 500, 
+  influence: 0, 
+  lifetimeEarnings: 0, 
+  currentLocation: "starter_shack",
+  day: 1,
+  hour: 8,
+  minute: 0
+}
+
+// ===== LOCATIONS =====
+locations = [
+  {id: "starter_shack", name: "🛣️ Backalley Road", unlockGPS: 25},
+  {id: "small_town", name: "🏹 Hunter's Town", unlockGPS: 150},
+  {id: "forest_outpost", name: "👑 The Capital", unlockGPS: 300},
+  {id: "mountain_fort", name: "🏙️ Royal City Line", unlockGPS: 600},
+  {id: "royal_city", name: "🏰 Grand Citadel", unlockGPS: 1200},
+  {id: "ancient_temple", name: "🏝️ Jeju Sanctuary", unlockGPS: 2500},
+  {id: "monarch_base", name: "⚜️ Monarch Base", unlockGPS: "MAX"}
+]
+
+// ===== INFLUENCE RANK SYSTEM =====
+influenceRanks = {
+  "E": 0,
+  "D": 1000, 
+  "C": 2000,
+  "B": 3000,
+  "A": 4000,
+  "S": 5000,
+  "MAX": 6000
+}
+
+// ===== INITIAL QUESTS (Start Unlocked) =====
+quests = [
+  {
+    id: "rat_extermination",
+    name: "Rat Extermination",
+    locationId: "starter_shack",
+    description: "Clear rats from the backalleys",
+    baseGoldReward: 25,
+    level: 0,
+    upgradeCost: 15,
+    goldPerUpgrade: 3,
+    baseTimeMs: 6000,
+    running: false,
+    unlocked: true,
+    unlockCost: 0,
+    rank: "E",
+    requirements: {
+      minLevel: 1,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "herb_collection",
+    name: "Herb Collection",
+    locationId: "starter_shack",
+    description: "Gather medicinal herbs for the local healer",
+    baseGoldReward: 40,
+    level: 0,
+    upgradeCost: 25,
+    goldPerUpgrade: 5,
+    baseTimeMs: 8000,
+    running: false,
+    unlocked: true,
+    unlockCost: 0,
+    rank: "E",
+    requirements: {
+      minLevel: 1,
+      maxLevel: 999
+    }
+  }
+]
+
+// ===== AVAILABLE QUESTS POOL (Level-Based Progression) =====
+availableQuestsPool = [
+  {
+    id: "lost_cat",
+    name: "Lost Cat Rescue",
+    locationId: "starter_shack",
+    description: "Find and rescue a lost pet cat for a worried owner",
+    baseGoldReward: 30,
+    level: 0,
+    upgradeCost: 20,
+    goldPerUpgrade: 4,
+    baseTimeMs: 7000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "E",
+    requirements: {
+      minLevel: 3,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "goblin_raid",
+    name: "Goblin Raid Defense",
+    locationId: "small_town", 
+    description: "Defend the town from goblin raiders attacking at night",
+    baseGoldReward: 80,
+    level: 0,
+    upgradeCost: 60,
+    goldPerUpgrade: 10,
+    baseTimeMs: 12000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "D",
+    requirements: {
+      minLevel: 10,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "bandit_camp",
+    name: "Bandit Camp Clearance",
+    locationId: "small_town",
+    description: "Clear out a bandit camp threatening local travelers",
+    baseGoldReward: 60,
+    level: 0,
+    upgradeCost: 45,
+    goldPerUpgrade: 8,
+    baseTimeMs: 10000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "D",
+    requirements: {
+      minLevel: 12,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "wolf_pack",
+    name: "Wolf Pack Hunt",
+    locationId: "small_town",
+    description: "Hunt down a dangerous wolf pack in the nearby woods",
+    baseGoldReward: 95,
+    level: 0,
+    upgradeCost: 70,
+    goldPerUpgrade: 12,
+    baseTimeMs: 14000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "D",
+    requirements: {
+      minLevel: 15,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "ancient_ruins",
+    name: "Explore Ancient Ruins",
+    locationId: "forest_outpost",
+    description: "Investigate mysterious ruins discovered in the deep forest",
+    baseGoldReward: 120,
+    level: 0,
+    upgradeCost: 90,
+    goldPerUpgrade: 15,
+    baseTimeMs: 15000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "C",
+    requirements: {
+      minLevel: 20,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "haunted_forest",
+    name: "Haunted Forest Expedition", 
+    locationId: "forest_outpost",
+    description: "Explore the eerie haunted forest and uncover its secrets",
+    baseGoldReward: 150,
+    level: 0,
+    upgradeCost: 110,
+    goldPerUpgrade: 18,
+    baseTimeMs: 18000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "C",
+    requirements: {
+      minLevel: 23,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "dragon_lair",
+    name: "Dragon Lair Investigation",
+    locationId: "mountain_fort", 
+    description: "Scout a rumored dragon's lair in the mountains",
+    baseGoldReward: 200,
+    level: 0,
+    upgradeCost: 150,
+    goldPerUpgrade: 25,
+    baseTimeMs: 20000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "B",
+    requirements: {
+      minLevel: 30,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "royal_escort",
+    name: "Royal Escort Mission", 
+    locationId: "royal_city",
+    description: "Safely escort a royal envoy through dangerous territories",
+    baseGoldReward: 180,
+    level: 0,
+    upgradeCost: 130,
+    goldPerUpgrade: 22,
+    baseTimeMs: 22000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "B",
+    requirements: {
+      minLevel: 40,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "temple_guardians",
+    name: "Temple Guardians Challenge",
+    locationId: "ancient_temple",
+    description: "Face the ancient guardians protecting the sacred temple",
+    baseGoldReward: 250,
+    level: 0,
+    upgradeCost: 180,
+    goldPerUpgrade: 30,
+    baseTimeMs: 25000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "A",
+    requirements: {
+      minLevel: 50,
+      maxLevel: 999
+    }
+  },
+  {
+    id: "final_showdown",
+    name: "Final Showdown", 
+    locationId: "monarch_base",
+    description: "The ultimate challenge against the realm's greatest threat",
+    baseGoldReward: 350,
+    level: 0,
+    upgradeCost: 250,
+    goldPerUpgrade: 40,
+    baseTimeMs: 30000,
+    running: false,
+    unlocked: false,
+    unlockCost: 0,
+    rank: "S",
+    requirements: {
+      minLevel: 60,
+      maxLevel: 999
+    }
+  }
+]
+
+// ===== ENHANCED ARTIFACTS SYSTEM =====
+artifacts = [
+  {
+    name: "Ancient Amulet",
+    effect: "Increases quest gold rewards by 15% and experience by 10%",
+    goldBonus: 1.15,
+    expBonus: 1.10,
+    rarity: "common"
+  },
+  {
+    name: "Magic Crystal", 
+    effect: "Increases quest gold rewards by 10% and experience by 20%",
+    goldBonus: 1.10,
+    expBonus: 1.20,
+    rarity: "uncommon"
+  },
+  {
+    name: "Enchanted Weapon",
+    effect: "Increases quest gold rewards by 20% and experience by 15%",
+    goldBonus: 1.20,
+    expBonus: 1.15,
+    rarity: "rare"
+  },
+  {
+    name: "Dragon Scale Shield",
+    effect: "Increases quest gold rewards by 25% and experience by 20%",
+    goldBonus: 1.25,
+    expBonus: 1.20,
+    rarity: "epic"
+  },
+  {
+    name: "Phoenix Feather",
+    effect: "Increases quest gold rewards by 30% and experience by 25%",
+    goldBonus: 1.30,
+    expBonus: 1.25,
+    rarity: "legendary"
+  }
+]
+
+// ===== ADVENTURER CLASSES =====
+adventurerClasses = [
+  {
+    name: "Warrior", 
+    specialties: ["Vanguard", "Berserker", "Guardian"]
+  },
+  {
+    name: "Mage", 
+    specialties: ["Elementalist", "Necromancer", "Illusionist"]
+  },
+  {
+    name: "Rogue", 
+    specialties: ["Assassin", "Scout", "Trickster"]
+  },
+  {
+    name: "Ranger", 
+    specialties: ["Beastmaster", "Sharpshooter", "Survivalist"]
+  }
+]
+
+// ===== PROGRESSIVE JOB SYSTEM =====
+jobTiers = {
+  1: { name: "Novice", levelCap: 10, promotionCost: 500 },
+  2: { name: "Intermediate", levelCap: 20, promotionCost: 1000 },
+  3: { name: "Expert", levelCap: 30, promotionCost: 2000 },
+  4: { name: "Master", levelCap: 40, promotionCost: 4000 },
+  5: { name: "Legend", levelCap: 50, promotionCost: 8000 }
+}
+
+jobTitles = {
+  "Warrior": ["Warrior", "Advanced Warrior", "Expert Warrior", "Master Warrior", "Legendary Warrior"],
+  "Mage": ["Mage", "Advanced Mage", "Expert Mage", "Master Mage", "Legendary Mage"],
+  "Rogue": ["Rogue", "Advanced Rogue", "Expert Rogue", "Master Rogue", "Legendary Rogue"],
+  "Ranger": ["Ranger", "Advanced Ranger", "Expert Ranger", "Master Ranger", "Legendary Ranger"]
+}
+
+// ===== ADVENTURER NAMES =====
+firstNames = ["Mikasa", "Asuna", "Zero", "Hatsune", "Rem", "Emilia", "Nezuko", "Kanna", "Taiga", "Yor", "Mai", "Marin", "Raphtalia", "Chika", "Yumeko"]
+lastNames = ["Ackerman", "Yuuki", "Miku", "Sakurajima", "Kitagawa", "Kamado", "Aisaka", "Briar", "Forger", "Kamui", "Jabami", "Fujiwara", "Kochou", "Nakano", "Takanashi"]
+
+// ===== PERSONALITY SYSTEM =====
+personalities = ["brave", "cautious", "ambitious", "loyal", "cheerful", "stoic"]
+
+// ===== PERSONALITY POSTING RATES =====
+personalityPostingRates = {
+  brave: 0.7,
+  cautious: 0.3,
+  ambitious: 0.8,
+  loyal: 0.5,
+  cheerful: 0.9,
+  stoic: 0.2
+}
+
+// ===== RELATIONSHIP BONUSES =====
+relationshipBonuses = {
+  friends: { // 25+ relationship
+    successChance: 5,
+    goldBonus: 1.0,
+    expBonus: 1.0
+  },
+  goodFriends: { // 50+ relationship
+    successChance: 10,
+    goldBonus: 1.10,
+    expBonus: 1.0
+  },
+  bestFriends: { // 75+ relationship
+    successChance: 15,
+    goldBonus: 1.15,
+    expBonus: 1.15
+  },
+  soulmates: { // 100 relationship
+    successChance: 20,
+    goldBonus: 1.20,
+    expBonus: 1.20
+  }
+}
+
+// ===== SOCIAL SYSTEM SETTINGS =====
+SOCIAL_POST_SETTINGS = {
+  cooldown: 30000,
+  minCooldown: 20000,
+  maxCooldown: 60000,
+  chanceMultiplier: 1.0
+}
+
+// ===== AI EVENT TYPES =====
+eventTypes = {
+  discovery: "🔍 Discovery",
+  interaction: "👥 Interaction", 
+  quest: "⚔️ Quest",
+  quest_discovery: "🗺️ New Quest",
+  quest_success: "✅ Quest Complete",
+  quest_update: "📊 Quest Update",
+  system: "🏰 System",
+  growth: "📈 Growth",
+  treasure: "💰 Treasure"
+}
+
+// ===== EVENT TEMPLATES =====
+eventTemplates = {
+  discovery: [
+    "{{char1}} discovers a hidden treasure map while organizing the guild storage!",
+    "{{char1}} finds a rare magical artifact in the old archives!",
+    "{{char1}} uncovers a secret passage behind the bookshelf!",
+    "{{char1}} stumbles upon an ancient manuscript with forgotten knowledge!",
+    "{{char1}} finds a mysterious key that opens a long-lost chest!"
+  ],
+  interaction: [
+    "{{char1}} and {{char2}} are seen training together in the courtyard.",
+    "{{char1}} shares combat tips with {{char2}} over drinks.",
+    "{{char1}} challenges {{char2}} to a friendly sparring match.",
+    "{{char1}} and {{char2}} collaborate on researching ancient magic.",
+    "{{char1}} teaches {{char2}} advanced tracking techniques."
+  ],
+  quest: [
+    "{{char1}} returns from a quest with exciting news!",
+    "{{char1}} prepares carefully for an upcoming dangerous mission.",
+    "{{char1}} studies maps and scrolls for the next expedition.",
+    "{{char1}} gathers intelligence about potential threats.",
+    "{{char1}} sharpens weapons and checks equipment for the next adventure."
+  ]
+}
+
+// ===== SOCIAL POST TEMPLATES =====
+socialTemplates = {
+  daily: [
+    "Taking a break between quests! ☕",
+    "Enjoying some downtime at the guild hall.",
+    "Planning my next adventure with fellow guild members.",
+    "Training hard to improve my skills! 💪",
+    "Just finished some maintenance on my gear.",
+    "Reading up on local legends and myths."
+  ],
+  reflection: [
+    "Reflecting on my journey as an adventurer so far...",
+    "Thinking about how much I've grown since joining the guild.",
+    "Remembering my first quest and how far I've come.",
+    "Considering what it truly means to be an adventurer.",
+    "Looking back at the challenges I've overcome."
+  ],
+  achievement: [
+    "Just completed a challenging quest! Feeling accomplished! 🎯",
+    "Leveled up my skills today! Ready for bigger challenges!",
+    "Mastered a new technique! The training paid off! ✨",
+    "Overcame a major obstacle in my training!",
+    "Reached a new personal best in combat drills!"
+  ],
+  training: [
+    "Intense training session today! Pushing my limits!",
+    "Practicing new combat maneuvers with my gear.",
+    "Studying ancient texts to improve my knowledge.",
+    "Working on my endurance and stamina training.",
+    "Learning advanced tactics from experienced adventurers."
+  ],
+  discovery: [
+    "Made an incredible discovery during my exploration!",
+    "Found something amazing that could help the guild!",
+    "Uncovered secrets that have been hidden for ages!",
+    "Stumbled upon a discovery that changes everything!",
+    "Revealed mysteries that were meant to stay hidden!"
+  ]
+}
+
+// ===== MESSAGE TEMPLATES =====
+messageTemplates = {
+  general: [
+    "Guild Master, I wanted to discuss our upcoming missions.",
+    "Hello! I have some thoughts about guild operations.",
+    "Guild Master, I'd like your advice on something.",
+    "I have an idea that could improve our guild's efficiency.",
+    "There's something important I need to discuss with you."
+  ],
+  quest_report: [
+    "Just returned from my quest! Wanted to share the details with you.",
+    "Quest completed successfully! Here's my report, Guild Master.",
+    "Mission accomplished! I have some interesting findings to discuss.",
+    "The quest went well, and I learned some valuable information.",
+    "Successfully completed the assignment with important discoveries."
+  ],
+  interaction: [
+    "Had a great training session with the others today!",
+    "Really enjoying working with my fellow adventurers.",
+    "The team dynamics are improving with each mission.",
+    "Learned some valuable techniques from my colleagues.",
+    "The camaraderie in our guild is truly inspiring."
+  ]
+}
+
+// ===== PHOTO PROMPTS =====
+photoPrompts = [
+  "A full body shot of a stunning Korean girl with a beautiful face and soft, white skin, slim figure with large round breasts, elegantly resting on a plush sofa in a luxurious, sunlit living room. She has long, flowing hair and is wearing a chic, fashionable dress.",
+  "A graceful Japanese girl with a beautiful face and porcelain skin, slim figure with large round breasts, captured in a full body shot sunbathing on a sleek lounge chair at a tropical beach. Her long hair is styled in gentle waves, and she wears a stylish resort wear cover-up.",
+  "A striking Chinese girl with a beautiful, soft-featured face and bright skin, slim figure with large round breasts, posing in a full body shot as she is lying on a bed covered in silk sheets, looking relaxed and peaceful. Her hair is long and dark, cascading around her.",
+  "An elegant American girl with beautiful features and soft, pale skin, standing in a full body shot on a wooden boardwalk at the beach, slim figure with large round breasts, taking a moment to adjust her wide-brimmed hat. She has long, vibrant hair and is dressed in a fashionable, flowing summer outfit.",
+  "A beautiful Thailand girl with radiant, white skin and a captivating face, slim figure with large round breasts, captured in a full body shot resting on a velvet sofa in a traditional, highly decorated room. She has long, dark hair and is wearing a modest yet visually rich garment that complements the decor."
+]
+
+// ===== PERMANENT STYLE PROMPTS =====
+permanentStyle = "sophisticated, sharp focus, depth of field, 8k photo, HDR, professional lighting, taken with Canon EOS R5, DSLR, 75mm lens, vintage 35mm film style, soft natural lighting, realistic skin tones, fine grain texture, shallow depth of field, slight warm tones, authentic retro camera look, casual candid photo, lifestyle photography style, authentic natural daylight, warm real-life atmosphere, unposed moment, relaxed vibe, subtle imperfections for realism, natural depth of field, soft bokeh background, DSLR lens look, spontaneous human expressions, organic color grading, everyday snapshot feeling, high-resolution realistic detail, best-image-ever, fully-clothed, sfw, realistic, best-image ever, ultra-detailed, ultra-high realism, ultra-high detail, beautiful, cute, fresh faced, perfect body, perfect face, (masterpiece), (best quality), high quality"
+
+permanentNegative = "naked, nsfw, nudity, nude, topless, bottomless, underwear, lingerie, cleavage, bra, panties, swimsuit, bikini, see-through, sheer, transparent, nipples, breasts, chest, crotch, genitals, penis, vagina, pubic hair, buttocks, ass, anus, sexual, erotic, sensual, suggestive, provocative, seductive, flirtatious, alluring, tempting, enticing, inviting, arousing, stimulating, nsfw words, logo, triple-breasted, username, text, subtitle, collar, title, gruesome, fused limbs, three legs, inaccurate hands, long neck, extralong neck, very long neck, incorrect fingers, blood, gore, horror, Zombie, evil, distorted thumb, distorted fingers, distorted features, photography, two-headed, distorted butt, three arms, three legs, distorted crotch, wrong anatomy, distorted anatomy, fused bodies, mutant, error, discolored, distorted nose, ugly nose, distant distorted face, distorted face, distorted eyes, distorted lips, frown, username, facebook, youtube, unhealthy, mad, unhappy, morbid, ugly philtrum, distorted philtrum, jpeg artifacts, bad anatomy, mutant, gross, horror, bad dream, horrific, terrible, ugly, scary, bloody, bad propoertions, lowres, distorted face, ugly face, blurry, bad, bad art, low quality, worst qualitybad, terrible, blood, nazi, the worst ever, ugly, very ugly, unhappy, distorted, nightmarish, worst, earings, fire, ugly, misshapen, extra limbs, extra fingers, signature, choker, bad, ugly face, distorted, long thumb, terrible, jagged, blurred, watermark, red eyes, swimming, misshapen book, misshapen, misshapen fingers, distorted fingers, wrong number of fingers, misshapen legs, distorted legs, long neck, wrong number of legs, distorted face, distorted knee, awkward, horrid, wrong number of fingers, weird neck, Blurry image, bad quality, watermark, bad image, low quality, deformed, blurry, bad art, incorrect anatomy, ugliness, ugly, horrible resolutions, low DPI, low PPI, bad character positioning, absurd anatomy, pixelization, low pixel count, blurry, low-res face, low poly, Poorly Drawn Characters, Badly Drawn Eyes, Badly Drawn Mouth, Badly Drawn Ears, Badly Drawn Nose, Badly Drawn Hands, Badly Drawn Feet, Badly Drawn Legs, Badly Drawn Hair, Badly Drawn Clothing, bad anatomy, ugly, missing arms, bad proportions, missing legs, blurry, poorly drawn feet, morbid, cloned face, extra limbs, mutated hands, cropped, disfigured, mutation, deformed, mutilated, dehydrated, body out of frame, out of frame, disfigured, bad anatomy, poorly drawn face, duplicate, cut off, poorly drawn hands, error, low contrast, signature, extra arms, underexposed, text, extra fingers, overexposed, too many fingers, extra legs, bad art, ugly, extra limbs, beginner, username, fused fingers, amateur, distorted face, worst quality, jpeg artifacts, low quality, malformed limbs, low-res, poorly Rendered face, low resolution, low saturation, bad composition, deformed body features, messed up fingers, choker, earings, messed up, poorly rendered hands"
+
+// ===== TRAINING COSTS =====
+trainingBaseCost = 25
+trainingCostIncrease = 5
+
+// ===== INFLUENCE GAINS =====
+influenceGains = {
+  quest: {
+    "E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 6
+  },
+  levelUp: 2,
+  socialPost: 1,
+  playerPost: 2
+}
+
+// ===== QUEST TIER MULTIPLIERS =====
+questTierMultipliers = {
+  "E": 1, "D": 1.5, "C": 2, "B": 2.5, "A": 3, "S": 4
+}

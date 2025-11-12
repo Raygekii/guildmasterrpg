@@ -1,0 +1,5545 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Guild Master RPG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.6.1"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ecf0f1;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #44475a;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #44475a;
+        }
+        .resources {
+            display: flex;
+            gap: 20px;
+        }
+        .resource {
+            background: rgba(68, 71, 90, 0.8);
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #44475a;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: rgba(40, 42, 54, 0.8);
+            padding: 5px;
+            border-radius: 8px;
+        }
+        .tab-button {
+            flex: 1;
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            color: #bdc3c7;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-content {
+            background: rgba(40, 42, 54, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 500px;
+            border: 1px solid #44475a;
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        
+        /* Dashboard */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .messages-sidebar {
+            height: 400px;
+        }
+
+        .messages-box {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages-content {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 350px;
+        }
+
+        .dashboard-main {
+            min-height: 400px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 0;
+        }
+        .stat-card {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+
+      /* Enhanced Stat Cards */
+.stat-card.enhanced {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(68, 71, 90, 0.9), rgba(52, 58, 84, 0.9));
+    border: 1px solid #44475a;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    min-height: 100px;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card.enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3498db, #9b59b6);
+}
+
+.stat-card.enhanced:hover {
+    transform: translateY(-5px);
+    border-color: #3498db;
+    box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+}
+
+.stat-icon {
+    font-size: 2.5em;
+    margin-right: 15px;
+    opacity: 0.9;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-label {
+    color: #bdc3c7;
+    font-size: 0.9em;
+    font-weight: 600;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    color: #f1c40f;
+    font-size: 1.8em;
+    font-weight: bold;
+    margin-bottom: 5px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+      /* === ENHANCED ADVENTURER MODAL STYLES === */
+.adventurer-modal-enhanced {
+    max-width: 600px !important;
+    background: linear-gradient(135deg, #1e1e2e 0%, #252536 100%);
+    border: 2px solid #44475a;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.modal-header.enhanced {
+    background: linear-gradient(135deg, #3498db, #9b59b6);
+    padding: 20px;
+    border-bottom: none;
+    position: relative;
+}
+
+.modal-header.enhanced::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+}
+
+.adventurer-header-main {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.adventurer-avatar-large {
+    font-size: 3em;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(255,255,255,0.2);
+}
+
+.adventurer-header-info h3 {
+    color: white;
+    margin: 0;
+    font-size: 1.4em;
+}
+
+.adventurer-subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+.modal-body.enhanced {
+    padding: 0;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.detail-section.enhanced {
+    background: rgba(68, 71, 90, 0.6);
+    border-radius: 0;
+    padding: 20px;
+    margin: 0;
+    border-bottom: 1px solid #44475a;
+}
+
+.detail-section.enhanced:last-child {
+    border-bottom: none;
+}
+
+.detail-section.enhanced h4 {
+    color: #3498db;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3498db;
+    font-size: 1.1em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-grid.enhanced {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.detail-item.enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(68, 71, 90, 0.8);
+}
+
+.detail-item.enhanced:last-child {
+    border-bottom: none;
+}
+
+.detail-label.enhanced {
+    color: #bdc3c7;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.detail-value.enhanced {
+    color: #f1c40f;
+    font-weight: bold;
+    font-size: 0.95em;
+}
+
+.level-progress {
+    margin-top: 8px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8em;
+    color: #95a5a6;
+    margin-bottom: 5px;
+}
+
+.modal-footer.enhanced {
+    padding: 20px;
+    border-top: 1px solid #44475a;
+    background: rgba(40, 42, 54, 0.8);
+}
+
+.action-buttons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 0.9em;
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+}
+
+.action-btn.secondary {
+    background: linear-gradient(135deg, #e67e22, #d35400);
+    color: white;
+}
+
+.action-btn.success {
+    background: linear-gradient(135deg, #27ae60, #229954);
+    color: white;
+}
+
+.action-btn.info {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: white;
+}
+
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.action-btn:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+    transform: none;
+    opacity: 0.6;
+}
+
+.btn-icon {
+    font-size: 1.1em;
+}
+
+.artifact-equipped.enhanced {
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.15), rgba(46, 204, 113, 0.1));
+    border: 2px solid #27ae60;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.artifact-header.enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.artifact-bonuses.enhanced {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.bonus-item.enhanced {
+    background: rgba(241, 196, 15, 0.2);
+    border: 1px solid #f1c40f;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.8em;
+    color: #f1c40f;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.relationship-item.enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    margin: 5px 0;
+    background: rgba(68, 71, 90, 0.4);
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+    transition: all 0.3s ease;
+}
+
+.relationship-item.enhanced:hover {
+    background: rgba(52, 152, 219, 0.1);
+    transform: translateX(5px);
+}
+
+.modal-body.enhanced::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body.enhanced::-webkit-scrollbar-track {
+    background: rgba(40, 42, 54, 0.8);
+}
+
+.modal-body.enhanced::-webkit-scrollbar-thumb {
+    background: #44475a;
+    border-radius: 3px;
+}
+
+.modal-body.enhanced::-webkit-scrollbar-thumb:hover {
+    background: #555770;
+}
+      
+.stat-trend {
+    color: #95a5a6;
+    font-size: 0.8em;
+    font-style: italic;
+}
+
+/* Gold/sec specific styling */
+#gold-per-second {
+    color: #27ae60; /* Green for positive income */
+}
+
+/* Responsive design for enhanced stats */
+@media (max-width: 768px) {
+    .stat-card.enhanced {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .stat-icon {
+        margin-right: 0;
+        margin-bottom: 10px;
+        font-size: 2em;
+    }
+    
+    .stat-value {
+        font-size: 1.5em;
+    }
+}
+        
+        /* Business Tab */
+        .locations-nav {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+        .location-btn {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            color: #bdc3c7;
+            padding: 12px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .location-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        .quest {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .quest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .quest-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .quest-controls button {
+            background: #3498db;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .quest-controls .start-btn { background: #27ae60; }
+        .quest-controls .upgrade { background: #e67e22; }
+        
+        /* Adventurers Tab */
+        .adventurer-card, .recruit-card {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .hire-button {
+            background: #27ae60;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        button:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        /* Section Box Styles */
+        .section-box {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-box h3 {
+            color: #e67e22;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #44475a;
+        }
+
+        .content-box {
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #95a5a6;
+            font-style: italic;
+            padding: 30px;
+            background: rgba(40, 42, 54, 0.5);
+            border-radius: 5px;
+            border: 1px dashed #44475a;
+        }
+
+        /* Social Tab Styles */
+        .social-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .social-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .social-feed {
+            min-height: 500px;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #44475a;
+        }
+
+        /* Create Post */
+        .post-textarea {
+            width: 100%;
+            height: 80px;
+            background: #2d3748;
+            border: 1px solid #44475a;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .post-options {
+            margin-bottom: 10px;
+        }
+
+        .post-options label {
+            display: block;
+            margin-bottom: 5px;
+            color: #bdc3c7;
+        }
+
+        .post-options select {
+            width: 100%;
+            background: #2d3748;
+            border: 1px solid #44475a;
+            color: #ecf0f1;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .post-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .post-button:hover {
+            background: #2980b9;
+        }
+
+        /* Filters */
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bdc3c7;
+            font-weight: bold;
+        }
+
+        .filter-options label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .filter-options input {
+            margin-right: 8px;
+        }
+
+        /* Stats */
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #44475a;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #bdc3c7;
+        }
+
+        .stat-value {
+            color: #f1c40f;
+            font-weight: bold;
+        }
+
+        /* Posts */
+        .posts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .social-post {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .post-avatar {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        .post-author {
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+
+        .post-class {
+            color: #bdc3c7;
+            font-size: 0.9em;
+        }
+
+        .post-content {
+            color: #ecf0f1;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .post-action {
+            background: rgba(52, 152, 219, 0.3);
+            border: 1px solid #3498db;
+            color: #ecf0f1;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .post-action:hover {
+            background: rgba(52, 152, 219, 0.5);
+        }
+
+        .generate-post-btn {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .generate-post-btn:hover {
+            background: #8e44ad;
+        }
+
+        /* Real Image Styles */
+        .post-image-container {
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: contain;
+            border: 2px solid #44475a;
+            max-height: 500px;
+        }
+
+        .image-prompt {
+            display: none;
+        }
+
+        /* Loading state for images */
+        .generated-image.loading {
+            background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Regenerate Button */
+        .post-image-container {
+            position: relative;
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .regenerate-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(52, 152, 219, 0.9);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            z-index: 10;
+        }
+
+        .regenerate-btn:hover {
+            background: rgba(41, 128, 185, 0.9);
+        }
+
+        /* Messaging System */
+        .message-item {
+            background: rgba(68, 71, 90, 0.8);
+            border: 1px solid #44475a;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .message-item:hover {
+            background: rgba(52, 152, 219, 0.3);
+            border-color: #3498db;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            color: #e67e22;
+            font-size: 0.9em;
+        }
+
+        .message-time {
+            color: #95a5a6;
+            font-size: 0.7em;
+        }
+
+        .message-preview {
+            color: #bdc3c7;
+            font-size: 0.8em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1e1e2e;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #44475a;
+        }
+
+        .modal-header {
+            padding: 12px 15px;
+            border-bottom: 1px solid #44475a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            font-size: 1.3em;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+
+        .close-modal:hover {
+            color: #ecf0f1;
+        }
+
+        .modal-body {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 350px;
+        }
+
+        .modal-footer {
+            padding: 12px 15px;
+            border-top: 1px solid #44475a;
+            display: flex;
+            gap: 8px;
+        }
+
+        .message-input {
+            flex: 1;
+            background: #2d3748;
+            border: 1px solid #44475a;
+            color: #ecf0f1;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .send-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        /* Chat Messages */
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .chat-message.sender {
+            background: #3498db;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .chat-message.receiver {
+            background: #44475a;
+            margin-right: auto;
+        }
+
+        .message-text {
+            color: #ecf0f1;
+            margin: 0;
+        }
+
+        .message-time-small {
+            font-size: 0.7em;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            color: #95a5a6;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .messages-sidebar {
+                height: 300px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .social-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 15px; }
+            .tabs { flex-direction: column; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+      /* Observation Panel Styles */
+.observation-content {
+    max-height: 300px;
+    overflow-y: auto;
+    background: rgba(40, 42, 54, 0.6);
+    border-radius: 8px;
+    padding: 15px;
+    border: 1px solid #44475a;
+}
+
+.observation-event {
+    background: rgba(68, 71, 90, 0.8);
+    border: 1px solid #44475a;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+    animation: fadeIn 0.5s ease-in;
+    border-left: 4px solid #3498db;
+}
+
+.observation-event.discovery {
+    border-left-color: #f1c40f;
+    background: rgba(241, 196, 15, 0.1);
+}
+
+.observation-event.interaction {
+    border-left-color: #9b59b6;
+    background: rgba(155, 89, 182, 0.1);
+}
+
+.observation-event.quest {
+    border-left-color: #e74c3c;
+    background: rgba(231, 76, 60, 0.1);
+}
+
+.observation-event.quest_discovery {
+    border-left-color: #27ae60;
+    background: rgba(39, 174, 96, 0.1);
+}
+
+.observation-event.system {
+    border-left-color: #95a5a6;
+    background: rgba(149, 165, 166, 0.1);
+}
+
+.observation-event.growth {
+    border-left-color: #e67e22;
+    background: rgba(230, 126, 34, 0.1);
+}
+
+.observation-event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.observation-event-type {
+    font-size: 0.8em;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #bdc3c7;
+}
+
+.observation-event-time {
+    font-size: 0.7em;
+    color: #95a5a6;
+}
+
+.observation-event-content {
+    color: #ecf0f1;
+    line-height: 1.4;
+}
+
+.event-details {
+    font-size: 0.8em;
+    color: #95a5a6;
+    margin-top: 5px;
+    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    border-left: 2px solid #3498db;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar styling for observation panel */
+.observation-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.observation-content::-webkit-scrollbar-track {
+    background: rgba(40, 42, 54, 0.8);
+    border-radius: 3px;
+}
+
+.observation-content::-webkit-scrollbar-thumb {
+    background: #44475a;
+    border-radius: 3px;
+}
+
+.observation-content::-webkit-scrollbar-thumb:hover {
+    background: #555770;
+}
+      /* Adventurers Tab Layout */
+
+.adventurer-card:hover {
+    transform: translateY(-2px);
+    border-color: #3498db;
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+}
+
+.adventurer-card.active {
+    border-color: #e67e22;
+    background: rgba(230, 126, 34, 0.1);
+}
+
+.adventurer-card-header {
+    margin-bottom: 10px;
+}
+
+.adventurer-name {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-bottom: 5px;
+}
+
+.adventurer-class {
+    color: #bdc3c7;
+    font-size: 0.9em;
+}
+
+.adventurer-specialization {
+    color: #f1c40f;
+    font-size: 0.8em;
+    font-style: italic;
+}
+
+.adventurer-card-body {
+    margin-bottom: 10px;
+}
+
+.adventurer-level {
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.adventurer-training {
+    font-size: 0.7em;
+    color: #f1c40f;
+    margin-top: 4px;
+}
+
+.adventurer-influence {
+    font-size: 0.7em;
+    color: #3498db;
+    margin-top: 2px;
+}
+
+.adventurer-status {
+    font-size: 0.8em;
+    padding: 2px 8px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.adventurer-status.available {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+}
+
+.adventurer-status.quest {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+}
+
+.adventurer-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.adventurer-personality {
+    font-size: 0.7em;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: rgba(155, 89, 182, 0.2);
+    color: #9b59b6;
+}
+
+/* Recruitment Card Styles */
+.recruit-card {
+    background: rgba(68, 71, 90, 0.8);
+    border: 1px solid #44475a;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.recruit-card:hover {
+    border-color: #27ae60;
+}
+
+.recruit-header {
+    margin-bottom: 10px;
+}
+
+.recruit-name {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-bottom: 5px;
+}
+
+.recruit-class {
+    color: #bdc3c7;
+    font-size: 0.9em;
+}
+
+.recruit-specialization {
+    color: #f1c40f;
+    font-size: 0.8em;
+    font-style: italic;
+}
+
+.recruit-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+    font-size: 0.8em;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+.stat-label {
+    color: #bdc3c7;
+}
+
+.stat-value {
+    color: #f1c40f;
+    font-weight: bold;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .adventurers-layout {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .adventurers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .adventurers-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+      /* Adventurer Details Modal */
+.adventurer-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.detail-section {
+    background: rgba(68, 71, 90, 0.6);
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.detail-section h4 {
+    color: #e67e22;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #44475a;
+    padding-bottom: 5px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+}
+
+.detail-label {
+    color: #bdc3c7;
+    font-size: 0.9em;
+}
+
+.detail-value {
+    color: #f1c40f;
+    font-weight: bold;
+}
+
+.artifact-info, .quest-info {
+    background: rgba(68, 71, 90, 0.6);
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.artifact-info h4, .quest-info h4 {
+    color: #e67e22;
+    margin-bottom: 8px;
+}
+
+.adventurer-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.action-btn {
+    flex: 1;
+    background: #3498db;
+    border: none;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.action-btn:hover:not(:disabled) {
+    background: #2980b9;
+}
+
+.action-btn:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+}
+
+      /* Deployment Controls */
+.deployment-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.send-all-btn {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    border: none;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+.send-all-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.send-all-btn:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.deployment-info {
+    color: #bdc3c7;
+    font-size: 0.9em;
+}
+
+/* Individual Quest Buttons */
+.send-adventurers-btn {
+    background: #3498db;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+    font-size: 0.9em;
+}
+
+.send-adventurers-btn:hover:not(:disabled) {
+    background: #2980b9;
+}
+
+.send-adventurers-btn:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+}
+
+.quest-running {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+      .assigned-adventurers {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #44475a;
+}
+
+.assigned-adventurers small {
+    color: #95a5a6;
+    font-size: 0.8em;
+}
+
+/* Artifact System Styles */
+.artifact-equipped {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid #27ae60;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.artifact-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.artifact-rarity {
+    font-size: 0.7em;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.artifact-rarity.common { background: #27ae60; color: white; }
+.artifact-rarity.uncommon { background: #3498db; color: white; }
+.artifact-rarity.rare { background: #9b59b6; color: white; }
+.artifact-rarity.epic { background: #e67e22; color: white; }
+.artifact-rarity.legendary { background: #f1c40f; color: black; }
+
+.artifact-bonuses {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.bonus-item {
+    background: rgba(241, 196, 15, 0.2);
+    border: 1px solid #f1c40f;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.8em;
+    color: #f1c40f;
+}
+
+.unequip-btn {
+    background: #e74c3c;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.unequip-btn:hover {
+    background: #c0392b;
+}
+
+.no-artifact, .empty-storage {
+    text-align: center;
+    padding: 20px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+.artifact-storage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.storage-artifact-item {
+    background: rgba(68, 71, 90, 0.6);
+    border: 1px solid #44475a;
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.storage-artifact-item:hover {
+    border-color: #3498db;
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.equip-btn {
+    background: #3498db;
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
+.equip-btn:hover {
+    background: #2980b9;
+}
+
+/* Relationship Styles */
+.relationship-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #44475a;
+}
+
+.relationship-item:last-child {
+    border-bottom: none;
+}
+
+.relationship-name {
+    color: #ecf0f1;
+    font-weight: bold;
+    flex: 1;
+}
+
+.relationship-level {
+    color: #3498db;
+    font-size: 0.9em;
+    margin: 0 10px;
+}
+
+.relationship-bonus {
+    color: #27ae60;
+    font-size: 0.8em;
+    font-style: italic;
+}
+
+/* Influence Progress Bar */
+.influence-progress {
+    margin-top: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(68, 71, 90, 0.8);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3498db, #9b59b6);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7em;
+    color: #bdc3c7;
+    margin-top: 2px;
+}
+
+      /* ===== UPDATED ADVENTURERS TAB LAYOUT ===== */
+/* ===== UPDATED ADVENTURERS TAB LAYOUT ===== */
+.adventurers-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+
+.adventurers-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.recruitment-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+}
+
+/* Fixed 5 cards per row with horizontal scroll */
+.adventurers-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    padding: 5px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* If less than 5 cards, still maintain grid */
+@media (max-width: 1400px) {
+    .adventurers-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 1200px) {
+    .adventurers-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Enhanced Adventurer Cards */
+.adventurer-card {
+    background: linear-gradient(145deg, rgba(68, 71, 90, 0.9), rgba(52, 58, 84, 0.9));
+    border: 1px solid #44475a;
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.adventurer-card:hover {
+    transform: translateY(-3px);
+    border-color: #3498db;
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    background: linear-gradient(145deg, rgba(78, 81, 100, 0.9), rgba(62, 68, 94, 0.9));
+}
+
+.adventurer-card.active {
+    border-color: #e67e22;
+    background: linear-gradient(145deg, rgba(230, 126, 34, 0.15), rgba(211, 84, 0, 0.1));
+}
+
+.adventurer-card-header {
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(68, 71, 90, 0.6);
+    padding-bottom: 8px;
+}
+
+.adventurer-name {
+    font-size: 0.95em;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.adventurer-class {
+    color: #bdc3c7;
+    font-size: 0.8em;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.adventurer-specialization {
+    color: #f1c40f;
+    font-size: 0.75em;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(241, 196, 15, 0.1);
+    padding: 2px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.adventurer-card-body {
+    margin-bottom: 8px;
+    flex: 1;
+}
+
+.adventurer-level {
+    color: #27ae60;
+    font-weight: bold;
+    font-size: 0.85em;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.adventurer-level::before {
+    content: "⭐";
+    font-size: 0.8em;
+}
+
+.adventurer-training {
+    font-size: 0.7em;
+    color: #f1c40f;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.adventurer-training::before {
+    content: "💪";
+    font-size: 0.8em;
+}
+
+.adventurer-influence {
+    font-size: 0.7em;
+    color: #3498db;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.adventurer-influence::before {
+    content: "🏆";
+    font-size: 0.8em;
+}
+
+.adventurer-status {
+    font-size: 0.7em;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.adventurer-status.available {
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.3), rgba(46, 204, 113, 0.2));
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.4);
+}
+
+.adventurer-status.quest {
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.3), rgba(192, 57, 43, 0.2));
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.adventurer-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(68, 71, 90, 0.6);
+}
+
+.adventurer-personality {
+    font-size: 0.65em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(155, 89, 182, 0.2);
+    color: #9b59b6;
+    border: 1px solid rgba(155, 89, 182, 0.4);
+    text-transform: capitalize;
+}
+
+.adventurer-artifact {
+    font-size: 0.9em;
+    background: rgba(241, 196, 15, 0.2);
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+/* Enhanced Recruitment Cards */
+.recruitment-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.recruit-card {
+    background: linear-gradient(145deg, rgba(68, 71, 90, 0.8), rgba(52, 58, 84, 0.8));
+    border: 1px solid #44475a;
+    border-radius: 12px;
+    padding: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.recruit-card:hover {
+    transform: translateY(-2px);
+    border-color: #27ae60;
+    box-shadow: 0 6px 15px rgba(39, 174, 96, 0.3);
+    background: linear-gradient(145deg, rgba(78, 81, 100, 0.8), rgba(62, 68, 94, 0.8));
+}
+
+.recruit-header {
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(68, 71, 90, 0.6);
+    padding-bottom: 8px;
+}
+
+.recruit-name {
+    font-size: 0.95em;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-bottom: 4px;
+}
+
+.recruit-class {
+    color: #bdc3c7;
+    font-size: 0.8em;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.recruit-specialization {
+    color: #f1c40f;
+    font-size: 0.75em;
+    font-style: italic;
+    background: rgba(241, 196, 15, 0.1);
+    padding: 2px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.recruit-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 10px 0;
+    font-size: 0.75em;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.stat-label {
+    color: #bdc3c7;
+    font-size: 0.75em;
+}
+
+.stat-value {
+    color: #f1c40f;
+    font-weight: bold;
+    font-size: 0.75em;
+}
+
+.hire-button {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 0.8em;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+    box-shadow: 0 2px 6px rgba(39, 174, 96, 0.3);
+}
+
+.hire-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.hire-button:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Section headers enhancement */
+.adventurers-column .section-box h3,
+.recruitment-column .section-box h3 {
+    background: linear-gradient(135deg, #3498db, #9b59b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #44475a;
+    margin-bottom: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+    .adventurers-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 1200px) {
+    .adventurers-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .adventurers-layout {
+        grid-template-columns: 1fr 280px;
+    }
+    
+    .recruitment-column {
+        min-width: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .adventurers-layout {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .adventurers-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .recruitment-column {
+        min-width: auto;
+    }
+}
+
+      /* Typing Indicator for AI Messages */
+.typing-indicator {
+    color: #95a5a6;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.9em;
+}
+
+.typing-indicator::after {
+    content: '...';
+    animation: typing 1.5s infinite;
+}
+
+@keyframes typing {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+/* Message Types */
+.chat-message.player {
+    background: #3498db;
+    margin-left: auto;
+    text-align: right;
+}
+
+.chat-message.ai {
+    background: #44475a;
+    margin-right: auto;
+}
+
+.chat-message.typing {
+    background: transparent;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+      /* ===== BUSINESS TAB LAYOUT ===== */
+.business-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+
+.quests-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.deployment-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 300px;
+}
+
+/* Quest Cards Grid */
+.quests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 15px;
+    padding: 5px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* Quest Card Styles */
+.quest-card {
+    background: linear-gradient(145deg, rgba(68, 71, 90, 0.9), rgba(52, 58, 84, 0.9));
+    border: 1px solid #44475a;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    min-height: 180px;
+}
+
+.quest-card:hover {
+    transform: translateY(-3px);
+    border-color: #3498db;
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    background: linear-gradient(145deg, rgba(78, 81, 100, 0.9), rgba(62, 68, 94, 0.9));
+}
+
+.quest-card.running {
+    border-color: #e67e22;
+    background: linear-gradient(145deg, rgba(230, 126, 34, 0.15), rgba(211, 84, 0, 0.1));
+}
+
+.quest-card-header {
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(68, 71, 90, 0.6);
+    padding-bottom: 10px;
+}
+
+.quest-name {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quest-rank {
+    font-size: 0.8em;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(241, 196, 15, 0.2);
+    color: #f1c40f;
+    border: 1px solid rgba(241, 196, 15, 0.4);
+}
+
+.quest-description {
+    color: #bdc3c7;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.quest-card-body {
+    margin-bottom: 12px;
+}
+
+.quest-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8em;
+    color: #95a5a6;
+}
+
+.quest-reward {
+    color: #f1c40f;
+    font-weight: bold;
+    font-size: 1em;
+    margin: 5px 0;
+}
+
+.quest-level-req {
+    color: #3498db;
+}
+
+.quest-success-chance {
+    color: #27ae60;
+}
+
+.quest-assigned {
+    color: #e67e22;
+    font-style: italic;
+}
+
+.quest-card-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(68, 71, 90, 0.6);
+}
+
+.quest-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.quest-controls button {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: all 0.3s ease;
+}
+
+.send-adventurers-btn {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+}
+
+.send-adventurers-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2980b9, #3498db);
+    transform: translateY(-1px);
+}
+
+.upgrade-btn {
+    background: linear-gradient(135deg, #e67e22, #d35400);
+    color: white;
+}
+
+.upgrade-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d35400, #e67e22);
+    transform: translateY(-1px);
+}
+
+.quest-controls button:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.assigned-adventurers {
+    font-size: 0.75em;
+    color: #95a5a6;
+    padding: 5px;
+    background: rgba(40, 42, 54, 0.6);
+    border-radius: 4px;
+    border-left: 3px solid #e67e22;
+}
+
+/* Vertical Locations */
+.locations-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.location-btn {
+    background: rgba(68, 71, 90, 0.8);
+    border: 1px solid #44475a;
+    color: #bdc3c7;
+    padding: 12px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.location-btn:hover {
+    background: rgba(52, 152, 219, 0.3);
+    border-color: #3498db;
+    color: #ecf0f1;
+}
+
+.location-btn.active {
+    background: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+/* Empty State */
+.empty-quests {
+    text-align: center;
+    padding: 40px 20px;
+    color: #95a5a6;
+    font-style: italic;
+    background: rgba(40, 42, 54, 0.5);
+    border-radius: 8px;
+    border: 2px dashed #44475a;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .business-layout {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .quests-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+    
+    .deployment-column {
+        min-width: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .quests-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .quest-controls {
+        flex-direction: column;
+    }
+}
+
+      .quest-level {
+    color: #f1c40f;
+    font-weight: bold;
+    font-size: 0.9em;
+    margin: 5px 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+      /* Influence Progress Mini */
+.influence-progress-mini {
+    margin-top: 8px;
+}
+
+.influence-progress-mini .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(68, 71, 90, 0.8);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.influence-progress-mini .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7em;
+    color: #bdc3c7;
+}
+
+.influence-card .stat-value {
+    color: #9b59b6; /* Purple for influence */
+}
+      
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏰 Guild Master RPG</h1>
+            <div class="resources">
+                <div class="resource">
+                    <span>Gold: <span id="gold-value">100</span></span>
+                </div>
+                <div class="resource">
+                    <span>Influence: <span id="influence-value">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab-button" onclick="switchTab('business')">Business</button>
+            <button class="tab-button" onclick="switchTab('adventurers')">Adventurers</button>
+            <button class="tab-button" onclick="switchTab('social')">Social</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-pane active">
+                <div class="dashboard-layout">
+                    <!-- Left Side - Messages -->
+                    <div class="messages-sidebar">
+                        <div class="section-box messages-box">
+                            <h3>📱 Messages</h3>
+                            <div id="messages-list" class="messages-content">
+                                <div class="empty-message">No new messages</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Side - Stats -->
+<div class="dashboard-main">
+    <div class="dashboard-grid">
+    <div class="stat-card enhanced">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+            <div class="stat-label">Gold Possessed</div>
+            <div class="stat-value" id="current-gold">500</div>
+            <div class="stat-trend">Available Balance</div>
+        </div>
+    </div>
+    <div class="stat-card enhanced">
+        <div class="stat-icon">📈</div>
+        <div class="stat-content">
+            <div class="stat-label">Gold Income</div>
+            <div class="stat-value" id="gold-per-second">4.2</div>
+            <div class="stat-trend">per second</div>
+        </div>
+    </div>
+    <div class="stat-card enhanced">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-content">
+            <div class="stat-label">Lifetime Earnings</div>
+            <div class="stat-value" id="lifetime-earnings">1,250</div>
+            <div class="stat-trend">Total Gold Earned</div>
+        </div>
+    </div>
+    <div class="stat-card enhanced">
+        <div class="stat-icon">⚔️</div>
+        <div class="stat-content">
+            <div class="stat-label">Active Adventurers</div>
+            <div class="stat-value" id="total-adventurers">5</div>
+            <div class="stat-trend">Guild Members</div>
+        </div>
+    </div>
+</div>
+    
+    <!-- Guildmaster Observation Panel -->
+    <div class="section-box" style="margin-top: 20px;">
+        <h3>🔍 Guildmaster Observation Panel</h3>
+        <div id="observation-panel" class="observation-content">
+            <div class="empty-message">Observing guild activities... Events will appear here as they happen.</div>
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+
+            <!-- Business Tab -->
+<div id="business-tab" class="tab-pane">
+    <div class="business-layout">
+        <!-- Left Side - Quest Cards -->
+        <div class="quests-column">
+            <div class="section-box">
+                <h3>⚔️ Available Quests</h3>
+                <div id="quests-container" class="quests-grid">
+                    <!-- Quests will be populated here as cards -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Deployment & Locations -->
+        <div class="deployment-column">
+            <!-- Quest Deployment Box -->
+            <div class="section-box">
+                <h3>🚀 Quest Deployment</h3>
+                <div class="deployment-controls">
+                    <button class="send-all-btn" onclick="sendAllAvailableAdventurers()">
+                        🚀 Send All Available Adventurers
+                    </button>
+                    <div class="deployment-info">
+                        <span id="available-count">0</span> adventurers available for quests
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Locations Box -->
+            <div class="section-box">
+                <h3>📍 Locations</h3>
+                <div id="locations-nav" class="locations-vertical">
+                    <!-- Locations will be populated vertically here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Adventurers Tab -->
+<div id="adventurers-tab" class="tab-pane">
+    <div class="adventurers-layout">
+        <!-- Left Side - Your Adventurers (Wider) -->
+        <div class="adventurers-column">
+            <div class="section-box">
+                <h3>👥 Your Adventurers</h3>
+                <div id="adventurers-list" class="adventurers-grid">
+                    <p class="empty-message">No adventurers hired yet. Check the recruitment pool!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Recruitment Pool (Narrower) -->
+        <div class="recruitment-column">
+            <div class="section-box">
+                <h3>🎯 Recruitment Pool</h3>
+                <div id="recruitment-pool" class="recruitment-grid">
+                    <!-- Recruitment pool will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+        <!-- Enhanced Adventurer Details Modal -->
+    <div id="adventurer-modal" class="modal" style="display: none;">
+        <div class="modal-content adventurer-modal-enhanced" style="max-width: 600px;">
+            <div class="modal-header enhanced">
+                <div class="adventurer-header-main">
+                    <div class="adventurer-avatar-large">⚔️</div>
+                    <div class="adventurer-header-info">
+                        <h3 id="adventurer-modal-title">Adventurer Details</h3>
+                        <div class="adventurer-subtitle" id="adventurer-modal-subtitle">Level 1 Warrior</div>
+                    </div>
+                </div>
+                <span class="close-modal" onclick="closeAdventurerModal()">&times;</span>
+            </div>
+            <div id="adventurer-modal-body" class="modal-body enhanced">
+                <!-- Adventurer details will appear here -->
+            </div>
+            <div class="modal-footer enhanced">
+                <div class="action-buttons-grid">
+                    <button class="action-btn primary" onclick="assignToQuest(selectedAdventurerId)" id="assign-quest-btn">
+                        <span class="btn-icon">🎯</span>
+                        Assign to Quest
+                    </button>
+                    <button class="action-btn secondary" onclick="enhancedTrainAdventurer(selectedAdventurerId)" id="train-btn">
+    <span class="btn-icon">💪</span>
+    Train (25g)
+</button>
+                    <button class="action-btn success" onclick="promoteAdventurer(selectedAdventurerId)" id="promote-btn">
+                        <span class="btn-icon">⭐</span>
+                        Promote
+                    </button>
+                    <button class="action-btn info" onclick="sendMessageToAdventurer(selectedAdventurerId)">
+                        <span class="btn-icon">💬</span>
+                        Message
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Social Tab -->
+            <div id="social-tab" class="tab-pane">
+                <div class="social-layout">
+                    <!-- Left Sidebar -->
+                    <div class="social-sidebar">
+                        <!-- Create Post -->
+                        <div class="create-post-box section-box">
+                            <h3>Create Post</h3>
+                            <textarea id="post-content" placeholder="Share your thoughts as Guild Master..." class="post-textarea"></textarea>
+                            <div class="post-options">
+                                <label>Post Type:</label>
+                                <select id="post-type">
+                                    <option value="photo">Photo</option>
+                                </select>
+                            </div>
+                            <button onclick="createPlayerPost()" class="post-button">Post Update</button>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="filters-box section-box">
+                            <h3>Filters</h3>
+                            <div class="filter-group">
+                                <label>Post Types:</label>
+                                <div class="filter-options">
+                                    <label><input type="checkbox" name="post-type" value="photo" checked> Photo</label>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label>Author:</label>
+                                <select id="author-filter" onchange="filterPosts()">
+                                    <option value="all">Everyone</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="stats-box section-box">
+                            <h3>Stats</h3>
+                            <div class="stat-item">
+                                <span class="stat-label">Posts:</span>
+                                <span class="stat-value" id="total-posts">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Users:</span>
+                                <span class="stat-value" id="total-users">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Today:</span>
+                                <span class="stat-value" id="today-posts">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Feed -->
+                    <div class="social-feed">
+                        <div class="feed-header">
+                            <h3>Guild Social Feed</h3>
+                            <button onclick="generateRandomPost()" class="generate-post-btn">Generate Random Post</button>
+                        </div>
+                        <div id="posts-container" class="posts-container">
+                            <!-- Posts will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="message-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="message-sender">Adventurer</h3>
+                <span class="close-modal" onclick="closeMessageModal()">&times;</span>
+            </div>
+            <div id="message-chat" class="modal-body">
+                <!-- Messages will appear here -->
+            </div>
+            <div class="modal-footer">
+                <input type="text" id="message-input" placeholder="Type your reply..." class="message-input">
+                <button onclick="sendMessage()" class="send-button">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ===== GAME STATE MANAGEMENT =====
+    let gameState = {
+        gold: 500, 
+        influence: 0, 
+        lifetimeEarnings: 0, 
+        currentLocation: "starter_shack",
+        day: 1,
+        hour: 8,
+        minute: 0
+    };
+    
+    let quests = [];
+    let recruitmentPool = [];
+    let hiredAdventurers = [];
+    let socialPosts = [];
+    let messages = [];
+    let currentChat = null;
+    let aiEvents = [];
+    let characterRelationships = {};
+    let availableQuestsPool = [];
+    let guildArtifactStorage = [];
+    let questHistory = [];
+    let selectedAdventurerId = null;
+
+     // ===== JOB SYSTEM VARIABLES =====
+    const jobTiers = {
+        1: { name: "Novice", levelCap: 10, promotionCost: 500 },
+        2: { name: "Intermediate", levelCap: 20, promotionCost: 1000 },
+        3: { name: "Expert", levelCap: 30, promotionCost: 2000 },
+        4: { name: "Master", levelCap: 40, promotionCost: 4000 },
+        5: { name: "Legend", levelCap: 50, promotionCost: 8000 }
+    };
+
+    const jobTitles = {
+        "Warrior": ["Warrior", "Advanced Warrior", "Expert Warrior", "Master Warrior", "Legendary Warrior"],
+        "Mage": ["Mage", "Advanced Mage", "Expert Mage", "Master Mage", "Legendary Mage"],
+        "Rogue": ["Rogue", "Advanced Rogue", "Expert Rogue", "Master Rogue", "Legendary Rogue"],
+        "Ranger": ["Ranger", "Advanced Ranger", "Expert Ranger", "Master Ranger", "Legendary Ranger"]
+    };
+
+    // ===== ENHANCED AI MESSAGING SYSTEM =====
+    const ADVENTURER_PERSONALITIES = {
+        brave: {
+            traits: "brave, confident, fearless, takes risks, enthusiastic about challenges, speaks boldly, optimistic, action-oriented",
+            style: "Uses strong, decisive language. Often uses exclamation points. Focuses on action and adventure."
+        },
+        cautious: {
+            traits: "cautious, careful, analytical, risk-averse, thinks before acting, methodical, detail-oriented, pragmatic",
+            style: "Uses measured, thoughtful language. Asks clarifying questions. Focuses on preparation and safety."
+        },
+        ambitious: {
+            traits: "ambitious, driven, competitive, goal-oriented, focused on success and advancement, strategic, determined",
+            style: "Uses focused, determined language. Talks about goals and progress. Mentions advancement opportunities."
+        },
+        loyal: {
+            traits: "loyal, dependable, team-oriented, respectful, values friendship and guild bonds, supportive, reliable",
+            style: "Uses warm, respectful language. Emphasizes teamwork and guild values. Shows appreciation for leadership."
+        },
+        cheerful: {
+            traits: "cheerful, optimistic, friendly, positive, enthusiastic, spreads good vibes, energetic, sociable",
+            style: "Uses upbeat, positive language. Often uses emojis and exclamations. Focuses on enjoyment and camaraderie."
+        },
+        stoic: {
+            traits: "stoic, reserved, brief, practical, doesn't show emotion, gets straight to the point, reliable, no-nonsense",
+            style: "Uses concise, direct language. Avoids unnecessary words. Focuses on facts and results."
+        }
+    };
+
+    // ===== IMPROVED XENOVA AI IMPLEMENTATION =====
+let generator = null;
+
+// Initialize the AI model
+async function initializeAIModel() {
+    try {
+        const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.6.1');
+        generator = await pipeline('text-generation', 'Xenova/gpt2');
+        console.log('🤖 AI Model loaded successfully!');
+        createAIEvent('AI messaging system initialized! Adventurers can now have intelligent conversations.', 'system');
+    } catch (error) {
+        console.error('Failed to load AI model:', error);
+        createAIEvent('AI system loading failed. Using enhanced fallback responses.', 'system');
+    }
+}
+
+// ===== NEW FUNCTIONS START HERE =====
+
+// Enhanced AI Message Generation - PRIORITIZES YOUR TEMPLATES
+async function generateEnhancedAIMessage(adventurer, context = "general") {
+    // 1. FIRST try to use your List Panel templates (80% chance)
+    if (Math.random() < 0.8) {
+        const templateResponse = getTemplateBasedResponse(adventurer, context);
+        if (templateResponse) {
+            console.log(`📝 Using template response for ${adventurer.name}:`, templateResponse);
+            return templateResponse;
+        }
+    }
+    
+    // 2. ONLY if no template or 20% chance, try AI
+    try {
+        const aiResponse = await generateAIResponse(adventurer, getContextPrompt(context), context);
+        console.log(`🤖 Using AI response for ${adventurer.name}:`, aiResponse);
+        return aiResponse;
+    } catch (error) {
+        console.log('AI failed, using personality fallback');
+        return generatePersonalityBasedResponse(adventurer, context);
+    }
+}
+
+// NEW: Get responses from your List Panel templates
+function getTemplateBasedResponse(adventurer, context) {
+    // Your actual List Panel message templates
+    const messageTemplates = {
+        general: [
+            "Guild Master, I wanted to discuss our upcoming missions.",
+            "Hello! I have some thoughts about guild operations.",
+            "Guild Master, I'd like your advice on something.",
+            "I have an idea that could improve our guild's efficiency.",
+            "There's something important I need to discuss with you."
+        ],
+        quest_report: [
+            "Just returned from my quest! Wanted to share the details with you.",
+            "Quest completed successfully! Here's my report, Guild Master.",
+            "Mission accomplished! I have some interesting findings to discuss.",
+            "The quest went well, and I learned some valuable information.",
+            "Successfully completed the assignment with important discoveries."
+        ],
+        interaction: [
+            "Had a great training session with the others today!",
+            "Really enjoying working with my fellow adventurers.",
+            "The team dynamics are improving with each mission.",
+            "Learned some valuable techniques from my colleagues.",
+            "The camaraderie in our guild is truly inspiring."
+        ]
+    };
+
+    const templates = messageTemplates[context] || messageTemplates.general;
+    
+    if (templates && templates.length > 0) {
+        // Add personality flair to the template
+        const baseTemplate = templates[Math.floor(Math.random() * templates.length)];
+        return addPersonalityFlair(adventurer, baseTemplate);
+    }
+    
+    return null;
+}
+
+// Add personality-specific flair to template responses
+function addPersonalityFlair(adventurer, message) {
+    const personalityFlair = {
+        brave: [" 💪", " ⚔️", " 🔥", " 🎯"],
+        cautious: [" 🤔", " 📊", " 🛡️", " ⚖️"],
+        ambitious: [" 🚀", " ⭐", " 🏆", " 💎"],
+        loyal: [" 🤝", " ❤️", " 🛡️", " 🏰"],
+        cheerful: [" 😊", " ✨", " 🌟", " 🎉"],
+        stoic: [" 🎭", " ⚫", " 📖", " 🌙"]
+    };
+
+    const flairs = personalityFlair[adventurer.personality] || [" ✨"];
+    const flair = flairs[Math.floor(Math.random() * flairs.length)];
+    
+    return message + flair;
+}
+
+// Simple AI Response Generation
+async function generateAIResponse(adventurer, playerMessage, context = "general") {
+    if (!generator) {
+        return generatePersonalityBasedResponse(adventurer, context);
+    }
+    
+    try {
+        const prompt = `${adventurer.name} is a ${adventurer.className} with a ${adventurer.personality} personality.
+Guild Master says: "${playerMessage}"
+${adventurer.name} responds:`;
+
+        const response = await generator(prompt, {
+            max_new_tokens: 30,
+            temperature: 0.8,
+            do_sample: true,
+        });
+
+        if (response && response[0] && response[0].generated_text) {
+            const fullText = response[0].generated_text;
+            let aiResponse = fullText.split(`${adventurer.name} responds:`).pop().trim();
+            
+            // Simple cleaning
+            aiResponse = aiResponse.split('\n')[0].replace(/[""]/g, '').trim().slice(0, 80);
+            
+            // Basic validation
+            if (aiResponse && aiResponse.length > 4 && !aiResponse.includes('http')) {
+                console.log(`🤖 ${adventurer.name}:`, aiResponse);
+                return aiResponse;
+            }
+        }
+        
+        throw new Error('AI response invalid');
+        
+    } catch (error) {
+        throw new Error('AI failed');
+    }
+}
+
+// Enhanced fallback that ALSO uses your templates
+function generatePersonalityBasedResponse(adventurer, context) {
+    // First try to get a template response
+    const templateResponse = getTemplateBasedResponse(adventurer, context);
+    if (templateResponse) {
+        return templateResponse;
+    }
+    
+    // Fallback to personality responses only if no templates
+    const personalityResponses = {
+        brave: {
+            general: ["Ready for action, Guild Master!", "My sword is eager for adventure!"],
+            quest_report: ["Mission accomplished! We faced great danger but emerged victorious!"],
+            training: ["My training is pushing me to new heights!"],
+            social: ["The guild feels alive with energy today!"]
+        },
+        cautious: {
+            general: ["I've assessed the situation carefully."],
+            quest_report: ["The mission was completed with minimal risk."],
+            training: ["I'm focusing on defensive techniques."],
+            social: ["The guild environment feels stable today."]
+        },
+        ambitious: {
+            general: ["This opportunity will advance my reputation!"],
+            quest_report: ["Another successful mission for my record!"],
+            training: ["I'm mastering techniques beyond my current level!"],
+            social: ["I can feel my influence growing here!"]
+        },
+        loyal: {
+            general: ["Your leadership guides us well."],
+            quest_report: ["Mission success thanks to your guidance!"],
+            training: ["Training to better serve the guild!"],
+            social: ["The guild feels like family today."]
+        },
+        cheerful: {
+            general: ["What a wonderful day at the guild! 😊"],
+            quest_report: ["We did it! What an amazing adventure! 🎯"],
+            training: ["Training is the best part of my day! 💪"],
+            social: ["Everyone is so wonderful to work with! 💖"]
+        },
+        stoic: {
+            general: ["Understood."],
+            quest_report: ["Mission complete."],
+            training: ["Training adequate."],
+            social: ["Standards maintained."]
+        }
+    };
+
+    const responses = personalityResponses[adventurer.personality] || personalityResponses.loyal;
+    const contextResponses = responses[context] || responses.general;
+    return contextResponses[Math.floor(Math.random() * contextResponses.length)];
+}
+
+    // Enhanced AI Message Generation
+
+    function getContextPrompt(context) {
+        const prompts = {
+            quest_report: "The adventurer is reporting back from a completed quest. They should summarize their experience and express their thoughts.",
+            training: "The adventurer is discussing their training progress or new skills learned.",
+            general: "General conversation with the Guild Master about guild affairs.",
+            problem: "The adventurer is reporting a challenge or concern they're facing.",
+            social: "Casual social interaction about daily guild life."
+        };
+        return prompts[context] || "General conversation with the Guild Master.";
+    }
+
+    // Create AI Message Object
+    function createAIMessageObject(adventurer, content, context) {
+        const newMessage = {
+            id: 'msg_' + Date.now() + Math.random(),
+            sender: adventurer.name,
+            senderClass: adventurer.className,
+            content: content,
+            timestamp: Date.now(),
+            read: false,
+            chat: [{
+                text: content,
+                sender: adventurer.name,
+                timestamp: Date.now(),
+                type: 'ai'
+            }]
+        };
+        
+        messages.unshift(newMessage);
+        
+        // Limit messages to prevent memory issues
+        if (messages.length > 20) {
+            messages = messages.slice(0, 20);
+        }
+        
+        updateMessagesUI();
+        console.log(`💌 AI Message from ${adventurer.name}: "${content}"`);
+    }
+
+    // Enhanced quest completion messaging
+    function generateQuestCompletionMessage(adventurer, quest, success, goldEarned) {
+        const contexts = {
+            brave: {
+                success: `Mission accomplished! The ${quest.name} was an incredible challenge, but we emerged victorious with ${goldEarned} gold!`,
+                failure: `The ${quest.name} tested our limits. We faced setbacks but still secured ${goldEarned} gold for the guild.`
+            },
+            cautious: {
+                success: `The ${quest.name} has been completed with careful planning. We earned ${goldEarned} gold with minimal risks.`,
+                failure: `The ${quest.name} presented unexpected challenges. We adapted and still obtained ${goldEarned} gold.`
+            },
+            ambitious: {
+                success: `Another successful venture! The ${quest.name} has been conquered, earning ${goldEarned} gold and valuable experience!`,
+                failure: `The ${quest.name} proved more difficult than anticipated. Still, we secured ${goldEarned} gold for our efforts.`
+            },
+            loyal: {
+                success: `For the guild! The ${quest.name} is complete and we've earned ${goldEarned} gold under your leadership!`,
+                failure: `We faced difficulties in the ${quest.name}, but your guidance helped us secure ${goldEarned} gold.`
+            },
+            cheerful: {
+                success: `We did it! The ${quest.name} was amazing and we got ${goldEarned} gold! What a great day! 🎉`,
+                failure: `The ${quest.name} was tougher than expected, but we still got ${goldEarned} gold! Every challenge is a chance to grow! 🌟`
+            },
+            stoic: {
+                success: `${quest.name} completed. ${goldEarned} gold acquired.`,
+                failure: `${quest.name} encountered obstacles. ${goldEarned} gold secured.`
+            }
+        };
+
+        const personalityContext = contexts[adventurer.personality] || contexts.brave;
+        return success ? personalityContext.success : personalityContext.failure;
+    }
+    
+    // ===== PERSONALITY POSTING RATES =====
+    const personalityPostingRates = {
+        brave: 0.7,      // Brave adventurers post more often
+        cautious: 0.3,   // Cautious adventurers post less
+        ambitious: 0.8,  // Ambitious adventurers post frequently
+        loyal: 0.5,      // Loyal adventurers post moderately
+        cheerful: 0.9,   // Cheerful adventurers post a lot!
+        stoic: 0.2       // Stoic adventurers rarely post
+    };
+
+    // ===== SOCIAL POST SETTINGS =====
+    const SOCIAL_POST_SETTINGS = {
+        cooldown: 30000,           // 30 seconds between posts
+        minCooldown: 20000,        // Minimum 20 seconds
+        maxCooldown: 60000,        // Maximum 60 seconds
+        chanceMultiplier: 1.0      // Global posting frequency
+    };
+
+    let lastSocialPostTime = 0;
+
+    // ===== TAB SYSTEM =====
+    function switchTab(tabName) {
+        console.log("Switching to tab:", tabName);
+        
+        // Hide all tab panes
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.remove('active');
+        });
+        
+        // Remove active class from all tab buttons
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Show selected tab pane
+        const targetTab = document.getElementById(tabName + '-tab');
+        if (targetTab) {
+            targetTab.classList.add('active');
+        }
+        
+        // Add active class to clicked tab button
+        if (event && event.target) {
+            event.target.classList.add('active');
+        }
+        
+        updateUI();
+    }
+
+    // ===== INITIALIZATION =====
+    function initGame() {
+        console.log("Initializing game...");
+        loadGame(); // Load saved game if exists
+        initSampleData();
+        updateUI();
+        initializeAutomatedSystems();
+        
+        // Initialize observation panel
+        updateObservationPanel();
+        
+        // Set up intervals for automation
+        setInterval(updateGameTime, 60000);
+        setInterval(runAIAutomation, 30000);
+        setInterval(autoManageQuests, 45000);
+        setInterval(autoGenerateSocialContent, 60000);
+        setInterval(autoGenerateMessages, 300000);
+        setInterval(saveGame, 120000); // Auto-save every 2 minutes
+        
+        console.log("Game initialized!");
+    }
+
+    // Enhanced initialization with Xenova AI
+async function enhancedInit() {
+    console.log("🚀 Initializing enhanced Guild Master RPG...");
+    
+    // Initialize the game first
+    initGame();
+    
+    // Then initialize AI model (this happens in background)
+    initializeAIModel().then(() => {
+        // Generate initial messages once AI is ready
+        setTimeout(generateDashboardMessages, 3000);
+    }).catch(error => {
+        console.log('AI initialization failed, using fallback mode');
+        setTimeout(generateDashboardMessages, 3000);
+    });
+}
+
+// ===== DASHBOARD MESSAGING SYSTEM =====
+function generateDashboardMessages() {
+    if (hiredAdventurers.length === 0) return;
+
+    console.log("📱 Generating dashboard messages...");
+    
+    // Only generate messages if none exist or very few
+    if (messages.length < 3) {
+        hiredAdventurers.forEach((adventurer, index) => {
+            setTimeout(async () => {
+                if (!adventurer.assignedQuestId) { // Only available adventurers
+                    try {
+                        const message = await generateEnhancedAIMessage(adventurer, "general");
+                        createAIMessageObject(adventurer, message, "general");
+                    } catch (error) {
+                        console.log(`Failed to generate message for ${adventurer.name}:`, error);
+                        // Use fallback message
+                        const fallbackMessage = generatePersonalityBasedResponse(adventurer, "general");
+                        createAIMessageObject(adventurer, fallbackMessage, "general");
+                    }
+                }
+            }, index * 3000);
+        });
+    }
+    
+    // Also generate some system messages
+    setTimeout(() => {
+        if (messages.length < 2) {
+            createAIMessageObject(
+                { name: "System", className: "Admin" },
+                "Welcome to the Guild Master dashboard! Your adventurers will message you here with updates and requests.",
+                "system"
+            );
+        }
+    }, 1000);
+}
+
+    // ===== SAVE/LOAD SYSTEM =====
+    function saveGame() {
+        const gameData = {
+            gameState: gameState,
+            quests: quests,
+            hiredAdventurers: hiredAdventurers,
+            guildArtifactStorage: guildArtifactStorage,
+            characterRelationships: characterRelationships,
+            questHistory: questHistory,
+            timestamp: Date.now()
+        };
+        
+        localStorage.setItem('guildMasterSave', JSON.stringify(gameData));
+        console.log('Game auto-saved');
+    }
+
+    function loadGame() {
+    const saved = localStorage.getItem('guildMasterSave');
+    if (saved) {
+        try {
+            const gameData = JSON.parse(saved);
+            Object.assign(gameState, gameData.gameState);
+            
+            // FIX: Always start at Backalley Road
+            gameState.currentLocation = "starter_shack";
+            
+            quests = gameData.quests || quests;
+            hiredAdventurers = gameData.hiredAdventurers || hiredAdventurers;
+
+// Initialize job system for existing adventurers
+hiredAdventurers.forEach(adv => {
+    if (!adv.currentTier) {
+        adv.currentTier = 1;
+        adv.jobTitle = jobTitles[adv.className][0];
+        adv.levelCap = 10;
+    }
+});
+
+// Initialize job system for existing adventurers
+hiredAdventurers.forEach(adv => {
+    if (!adv.currentTier) {
+        adv.currentTier = 1;
+        adv.jobTitle = jobTitles[adv.className][0];
+        adv.levelCap = 10;
+    }
+});
+            guildArtifactStorage = gameData.guildArtifactStorage || guildArtifactStorage;
+            characterRelationships = gameData.characterRelationships || characterRelationships;
+            questHistory = gameData.questHistory || questHistory;
+            
+            createAIEvent('Game loaded from save!', 'system');
+            console.log('Game loaded successfully. Location set to Backalley Road');
+        } catch (e) {
+            console.error('Error loading saved game:', e);
+            // Reset to default location on error
+            gameState.currentLocation = "starter_shack";
+        }
+    } else {
+        // New game - set default location
+        gameState.currentLocation = "starter_shack";
+    }
+}
+
+    function generateRandomAdventurer() {
+    const firstNames = ["Mikasa", "Asuna", "Zero", "Hatsune", "Rem", "Emilia", "Nezuko", "Kanna", "Taiga", "Yor"];
+    const lastNames = ["Ackerman", "Yuuki", "Miku", "Sakurajima", "Kitagawa", "Kamado", "Aisaka", "Briar", "Forger", "Kamui"];
+    
+    const classes = [
+        {name: "Warrior", specialties: ["Vanguard", "Berserker", "Guardian"]},
+        {name: "Mage", specialties: ["Elementalist", "Necromancer", "Illusionist"]},
+        {name: "Rogue", specialties: ["Assassin", "Scout", "Trickster"]},
+        {name: "Ranger", specialties: ["Beastmaster", "Sharpshooter", "Survivalist"]}
+    ];
+    
+    const personalities = ["brave", "cautious", "ambitious", "loyal", "cheerful", "stoic"];
+    const personality = personalities[Math.floor(Math.random() * personalities.length)];
+    
+    const cls = classes[Math.floor(Math.random() * classes.length)];
+    
+    return {
+        id: 'adv_' + Date.now() + Math.random(),
+        name: firstNames[Math.floor(Math.random() * firstNames.length)] + ' ' + 
+              lastNames[Math.floor(Math.random() * lastNames.length)],
+        className: cls.name,
+        specialization: cls.specialties[Math.floor(Math.random() * cls.specialties.length)],
+        personality: personality,
+        hireCost: 100,
+        level: 1,
+        currentTier: 1,
+        jobTitle: jobTitles[cls.name][0],
+        levelCap: 10,
+        hired: false,
+        assignedQuestId: null,
+        trainingCost: 25
+    };
+}
+
+    function initSampleData() {
+        console.log("Initializing sample data...");
+        
+        // Initialize quests from List Panel data
+        quests = [
+            {
+                id: "rat_extermination",
+                name: "Rat Extermination",
+                locationId: "starter_shack",
+                description: "Clear rats from the backalleys",
+                baseGoldReward: 25,
+                level: 0,
+                upgradeCost: 15,
+                goldPerUpgrade: 3,
+                baseTimeMs: 6000,
+                running: false,
+                unlocked: true,
+                unlockCost: 0,
+                rank: "E",
+                requirements: {
+                    minLevel: 1,
+                    maxLevel: 999
+                }
+            },
+            {
+                id: "herb_collection", 
+                name: "Herb Collection",
+                locationId: "starter_shack",
+                description: "Gather medicinal herbs for the local healer",
+                baseGoldReward: 40,
+                level: 0,
+                upgradeCost: 25,
+                goldPerUpgrade: 5,
+                baseTimeMs: 8000,
+                running: false,
+                unlocked: true,
+                unlockCost: 0,
+                rank: "E",
+                requirements: {
+                    minLevel: 1,
+                    maxLevel: 999
+                }
+            }
+        ];
+        
+        // Initialize available quests pool
+        availableQuestsPool = [
+            {
+                id: "lost_cat",
+                name: "Lost Cat Rescue",
+                locationId: "starter_shack",
+                description: "Find and rescue a lost pet cat for a worried owner",
+                baseGoldReward: 30,
+                level: 0,
+                upgradeCost: 20,
+                goldPerUpgrade: 4,
+                baseTimeMs: 7000,
+                running: false,
+                unlocked: false,
+                unlockCost: 0,
+                rank: "E",
+                requirements: {
+                    minLevel: 3,
+                    maxLevel: 999
+                }
+            },
+            {
+                id: "goblin_raid",
+                name: "Goblin Raid Defense",
+                locationId: "small_town", 
+                description: "Defend the town from goblin raiders attacking at night",
+                baseGoldReward: 80,
+                level: 0,
+                upgradeCost: 60,
+                goldPerUpgrade: 10,
+                baseTimeMs: 12000,
+                running: false,
+                unlocked: false,
+                unlockCost: 0,
+                rank: "D",
+                requirements: {
+                    minLevel: 10,
+                    maxLevel: 999
+                }
+            }
+        ];
+
+        // Generate initial adventurers
+        for (let i = 0; i < 3; i++) {
+            recruitmentPool.push(generateRandomAdventurer());
+        }
+        
+        console.log("Sample data initialized:", { quests: quests.length, availableQuests: availableQuestsPool.length, recruitment: recruitmentPool.length });
+    }
+    
+    // ===== UI UPDATE FUNCTIONS =====
+    function updateUI() {
+        document.getElementById('gold-value').textContent = Math.floor(gameState.gold);
+        document.getElementById('influence-value').textContent = gameState.influence;
+        document.getElementById('current-gold').textContent = Math.floor(gameState.gold);
+        document.getElementById('lifetime-earnings').textContent = Math.floor(gameState.lifetimeEarnings);
+        document.getElementById('total-adventurers').textContent = hiredAdventurers.length;
+        document.getElementById('gold-per-second').textContent = calculateGPS();
+        
+        // Phase 4: Update influence progress
+        updateInfluenceProgress();
+        
+        updateLocations();
+        updateQuests();
+        updateAdventurers();
+        updateMessagesUI();
+    }
+
+    // Phase 4: Influence Progress System
+    function updateInfluenceProgress() {
+        const influenceRanks = {
+            "E": 0,
+            "D": 1000, 
+            "C": 2000,
+            "B": 3000,
+            "A": 4000,
+            "S": 5000,
+            "MAX": 6000
+        };
+        
+        let currentRank = "E";
+        let nextRank = "D";
+        let currentThreshold = 0;
+        let nextThreshold = 1000;
+        
+        // Find current and next rank
+        const ranks = Object.keys(influenceRanks);
+        for (let i = 0; i < ranks.length - 1; i++) {
+            if (gameState.influence >= influenceRanks[ranks[i]] && gameState.influence < influenceRanks[ranks[i + 1]]) {
+                currentRank = ranks[i];
+                nextRank = ranks[i + 1];
+                currentThreshold = influenceRanks[ranks[i]];
+                nextThreshold = influenceRanks[ranks[i + 1]];
+                break;
+            }
+        }
+        
+        // If at max rank
+        if (gameState.influence >= influenceRanks["MAX"]) {
+            currentRank = "MAX";
+            nextRank = "MAX";
+            currentThreshold = influenceRanks["MAX"];
+            nextThreshold = influenceRanks["MAX"];
+        }
+        
+        const progress = ((gameState.influence - currentThreshold) / (nextThreshold - currentThreshold)) * 100;
+        
+        // Update or create progress bar
+        let progressBar = document.getElementById('influence-progress-bar');
+        if (!progressBar) {
+            // Create progress bar if it doesn't exist
+            const influenceResource = document.querySelector('.resource:nth-child(2)');
+            influenceResource.innerHTML += `
+                <div class="influence-progress">
+                    <div class="progress-bar">
+                        <div id="influence-progress-bar" class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="influence-rank">${currentRank}</span> → 
+                        <span id="influence-next-rank">${nextRank}</span>
+                    </div>
+                </div>
+            `;
+            progressBar = document.getElementById('influence-progress-bar');
+        }
+        
+        progressBar.style.width = `${Math.min(100, progress)}%`;
+        document.getElementById('influence-rank').textContent = currentRank;
+        document.getElementById('influence-next-rank').textContent = nextRank;
+    }
+    
+    function updateQuests() {
+    const container = document.getElementById('quests-container');
+    const currentQuests = quests.filter(q => q.locationId === gameState.currentLocation && q.unlocked);
+    
+    // Update available adventurers count
+    const availableAdventurers = hiredAdventurers.filter(adv => !adv.assignedQuestId);
+    document.getElementById('available-count').textContent = availableAdventurers.length;
+    
+    if (currentQuests.length === 0) {
+        container.innerHTML = '<div class="empty-quests">No quests available in this location. Level up your adventurers to discover new quests!</div>';
+        return;
+    }
+    
+    container.innerHTML = currentQuests.map(quest => {
+        const assignedAdventurers = hiredAdventurers.filter(adv => adv.assignedQuestId === quest.id);
+        const assignedCount = assignedAdventurers.length;
+        
+        // Find eligible adventurers for this quest
+        const eligibleAdventurers = availableAdventurers.filter(adv => 
+            adv.level >= quest.requirements.minLevel && 
+            adv.level <= quest.requirements.maxLevel
+        );
+        
+        // Calculate best success chance for display
+        let bestSuccessChance = 0;
+        if (eligibleAdventurers.length > 0) {
+            const bestAdventurer = eligibleAdventurers.reduce((best, current) => 
+                calculateSuccessChance(current, quest) > calculateSuccessChance(best, quest) ? current : best
+            );
+            bestSuccessChance = Math.round(calculateSuccessChance(bestAdventurer, quest));
+        }
+        
+        const reward = calculateQuestReward(quest.id);
+        
+        return `
+            <div class="quest-card ${quest.running ? 'running' : ''}">
+                <div class="quest-card-header">
+                    <div class="quest-name">
+                        ${quest.name}
+                        <span class="quest-rank">${quest.rank}</span>
+                    </div>
+                    <div class="quest-description">${quest.description}</div>
+                </div>
+                
+                <div class="quest-card-body">
+                    <div class="quest-reward">💰 ${reward} gold</div>
+                    <div class="quest-level">⭐ Quest Level: ${quest.level}</div>
+                    <div class="quest-info">
+                        <div class="quest-level-req">📊 Level ${quest.requirements.minLevel}-${quest.requirements.maxLevel}</div>
+                        <div class="quest-success-chance">🎯 Success: ${bestSuccessChance}%</div>
+                        ${assignedCount > 0 ? `<div class="quest-assigned">👥 ${assignedCount} assigned</div>` : ''}
+                        ${eligibleAdventurers.length > 0 ? `<div>✅ ${eligibleAdventurers.length} eligible</div>` : '<div>❌ No eligible adventurers</div>'}
+                    </div>
+                </div>
+                
+                <div class="quest-card-footer">
+                    <div class="quest-controls">
+                        ${!quest.running ? `
+                            <button class="send-adventurers-btn" onclick="sendAdventurersToQuest('${quest.id}')" 
+                                    ${eligibleAdventurers.length === 0 ? 'disabled' : ''}>
+                                Send Adventurers
+                            </button>
+                        ` : `
+                            <button class="send-adventurers-btn" disabled>
+                                ⏳ Quest Running
+                            </button>
+                        `}
+                        <button class="upgrade-btn" onclick="upgradeQuest('${quest.id}')">
+                            Upgrade (${quest.upgradeCost}g)
+                        </button>
+                    </div>
+                    
+                    ${assignedCount > 0 ? `
+                        <div class="assigned-adventurers">
+                            <small>Assigned: ${assignedAdventurers.map(adv => adv.name).join(', ')}</small>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateLocations() {
+    const locationsNav = document.getElementById('locations-nav');
+    const locations = [
+        {id: "starter_shack", name: "🛣️ Backalley Road"},
+        {id: "small_town", name: "🏹 Hunter's Town"},
+        {id: "forest_outpost", name: "👑 The Capital"},
+        {id: "mountain_fort", name: "🏙️ Royal City Line"},
+        {id: "royal_city", name: "🏰 Grand Citadel"},
+        {id: "ancient_temple", name: "🏝️ Jeju Sanctuary"},
+        {id: "monarch_base", name: "⚜️ Monarch Base"}
+    ];
+    
+    locationsNav.innerHTML = locations.map(loc => 
+        `<button class="location-btn ${gameState.currentLocation === loc.id ? 'active' : ''}" 
+                onclick="switchLocation('${loc.id}')">${loc.name}</button>`
+    ).join('');
+}
+    
+    function updateAdventurers() {
+    const adventurersList = document.getElementById('adventurers-list');
+    const recruitmentList = document.getElementById('recruitment-pool');
+    
+    // Your Adventurers - Clickable Cards
+    if (hiredAdventurers.length > 0) {
+        adventurersList.innerHTML = hiredAdventurers.map(adv => `
+            <div class="adventurer-card" onclick="openAdventurerDetails('${adv.id}')">
+                <div class="adventurer-card-header">
+                    <div class="adventurer-name">${adv.name}</div>
+                    <div class="adventurer-class">${adv.jobTitle}</div>
+                    <div class="adventurer-specialization">${adv.specialization}</div>
+                </div>
+                <div class="adventurer-card-body">
+                    <div class="adventurer-level">Level ${adv.level.toFixed(1)}/${adv.levelCap}</div>
+                    <div class="adventurer-training">Train: ${adv.trainingCost || 25} gold</div>
+                    <div class="adventurer-influence">Influence: +${Math.floor(adv.level) * 2}</div>
+                    <div class="adventurer-status ${adv.assignedQuestId ? 'quest' : 'available'}">
+                        ${adv.assignedQuestId ? 'On Quest' : 'Available'}
+                    </div>
+                </div>
+                <div class="adventurer-card-footer">
+                    <div class="adventurer-personality">${adv.personality}</div>
+                    <div class="adventurer-artifact">${adv.artifact ? '🏺' : ''}</div>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        adventurersList.innerHTML = '<p class="empty-message">No adventurers hired yet. Check the recruitment pool!</p>';
+    }
+    
+    // Recruitment Pool - Enhanced Cards
+    recruitmentList.innerHTML = recruitmentPool.map(adv => `
+        <div class="recruit-card">
+            <div class="recruit-header">
+                <div class="recruit-name">${adv.name}</div>
+                <div class="recruit-class">${adv.className}</div>
+                <div class="recruit-specialization">${adv.specialization}</div>
+            </div>
+            <div class="recruit-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Level:</span>
+                    <span class="stat-value">${adv.level}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Personality:</span>
+                    <span class="stat-value">${adv.personality}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Cost:</span>
+                    <span class="stat-value">${adv.hireCost} gold</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Status:</span>
+                    <span class="stat-value">Available</span>
+                </div>
+            </div>
+            <button class="hire-button" onclick="hireAdventurer('${adv.id}')" 
+                    ${gameState.gold < adv.hireCost ? 'disabled' : ''}>
+                ⚔️ Hire Adventurer
+            </button>
+        </div>
+    `).join('');
+}
+    
+    function updateMessagesUI() {
+        const messagesList = document.getElementById('messages-list');
+        
+        if (messages.length === 0) {
+            messagesList.innerHTML = '<div class="empty-message">No new messages</div>';
+            return;
+        }
+        
+        messagesList.innerHTML = messages.map(msg => `
+            <div class="message-item" onclick="openMessage('${msg.id}')" style="${msg.read ? 'opacity: 0.8;' : 'border-left: 3px solid #3498db; background: rgba(52, 152, 219, 0.1);'}">
+                <div class="message-header">
+                    <span class="message-sender">${msg.sender} <small>(${msg.senderClass})</small></span>
+                    <span class="message-time">${formatTime(msg.timestamp)}</span>
+                </div>
+                <div class="message-preview">${msg.content}</div>
+                ${!msg.read ? '<div style="color: #3498db; font-size: 0.7em; margin-top: 5px;">● New</div>' : ''}
+            </div>
+        `).join('');
+    }
+    
+    // ===== OBSERVATION PANEL FUNCTIONS =====
+    function updateObservationPanel() {
+        const panel = document.getElementById('observation-panel');
+        
+        if (aiEvents.length === 0) {
+            panel.innerHTML = '<div class="empty-message">Observing guild activities... Events will appear here as they happen.</div>';
+            return;
+        }
+        
+        // Show only the last 15 events (increased from 10)
+        const recentEvents = aiEvents.slice(0, 15);
+        
+        panel.innerHTML = recentEvents.map(event => {
+            let detailsHtml = '';
+            
+            // Phase 4: ADD DETAILS BASED ON EVENT TYPE
+            if (event.details) {
+                if (event.type === 'quest_success' || event.type === 'quest') {
+                    detailsHtml = `<div class="event-details">${event.details}</div>`;
+                } else if (event.type === 'growth') {
+                    detailsHtml = `<div class="event-details">📈 Level up!</div>`;
+                } else if (event.type === 'discovery') {
+                    detailsHtml = `<div class="event-details">🎁 New artifact discovered!</div>`;
+                }
+            }
+            
+            return `
+                <div class="observation-event ${event.type}">
+                    <div class="observation-event-header">
+                        <span class="observation-event-type">${getEventTypeLabel(event.type)}</span>
+                        <span class="observation-event-time">${formatTime(event.timestamp)}</span>
+                    </div>
+                    <div class="observation-event-content">${event.text}</div>
+                    ${detailsHtml}
+                </div>
+            `;
+        }).join('');
+        
+        // Auto-scroll to bottom
+        panel.scrollTop = 0;
+    }
+
+    function getEventTypeLabel(type) {
+        const labels = {
+            'discovery': '🔍 Discovery',
+            'interaction': '👥 Interaction',
+            'quest': '⚔️ Quest',
+            'quest_discovery': '🗺️ New Quest',
+            'quest_success': '✅ Quest Complete',
+            'quest_update': '📊 Quest Update',
+            'system': '🏰 System',
+            'growth': '📈 Growth',
+            'treasure': '💰 Treasure'
+        };
+        return labels[type] || '📝 Event';
+    }
+    
+    // ===== CORE GAME FUNCTIONS =====
+    function switchLocation(locationId) {
+    gameState.currentLocation = locationId;
+    createAIEvent(`Guild operations moved to ${getLocationName(locationId)}!`, "system");
+    updateUI();
+}
+    
+    function startQuest(questId) {
+        const quest = quests.find(q => q.id === questId);
+        if (quest && quest.unlocked && !quest.running) {
+            quest.running = true;
+            
+            // Auto-assign to available adventurer
+            const availableAdventurers = hiredAdventurers.filter(adv => !adv.assignedQuestId);
+            if (availableAdventurers.length > 0) {
+                const adventurer = availableAdventurers[Math.floor(Math.random() * availableAdventurers.length)];
+                adventurer.assignedQuestId = quest.id;
+                createAIEvent(`${adventurer.name} begins the ${quest.name} quest!`, "quest");
+            }
+            
+            updateUI();
+        }
+    }
+    
+    function upgradeQuest(questId) {
+        const quest = quests.find(q => q.id === questId);
+        if (!quest) return;
+        
+        if (!quest.unlocked && gameState.gold >= quest.unlockCost) {
+            gameState.gold -= quest.unlockCost;
+            quest.unlocked = true;
+        } else if (quest.unlocked && gameState.gold >= quest.upgradeCost) {
+            gameState.gold -= quest.upgradeCost;
+            quest.level++;
+            quest.upgradeCost = Math.floor(quest.upgradeCost * 1.15);
+        }
+        updateUI();
+    }
+    
+    function calculateQuestReward(questId) {
+        const quest = quests.find(q => q.id === questId);
+        return quest ? quest.baseGoldReward + (quest.level * quest.goldPerUpgrade) : 0;
+    }
+    
+    function calculateGPS() {
+        let total = 0;
+        quests.forEach(quest => {
+            if (quest.running) {
+                const reward = calculateQuestReward(quest.id);
+                const questsPerSecond = 1000 / quest.baseTimeMs;
+                total += reward * questsPerSecond;
+            }
+        });
+        return total.toFixed(1);
+    }
+    
+    // ===== PHASE 1: TRAINING COSTS =====
+    function trainAdventurer(adventurerId) {
+        const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+        if (!adventurer) return;
+
+        // Initialize training cost if not exists
+        if (!adventurer.trainingCost) {
+            adventurer.trainingCost = 25;
+        }
+
+        // Check if player can afford training
+        if (gameState.gold < adventurer.trainingCost) {
+            createAIEvent(`Not enough gold to train ${adventurer.name}! Need ${adventurer.trainingCost} gold.`, "system");
+            return;
+        }
+
+        // Deduct cost and apply training
+        gameState.gold -= adventurer.trainingCost;
+        adventurer.level += 0.2;
+        
+        // Increase cost for next training
+        adventurer.trainingCost += 5;
+
+        createAIEvent(
+            `${adventurer.name} trained and gained experience! (Cost: ${adventurer.trainingCost-5} gold, Next: ${adventurer.trainingCost} gold)`, 
+            "growth"
+        );
+
+        closeAdventurerModal();
+        updateUI();
+    }
+
+      // ===== JOB PROMOTION SYSTEM =====
+function promoteAdventurer(adventurerId) {
+    const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+    if (!adventurer) return;
+
+    const currentTier = adventurer.currentTier;
+    const nextTier = currentTier + 1;
+    
+    // Check if max tier reached
+    if (nextTier > 5) {
+        createAIEvent(`${adventurer.name} has reached the highest tier!`, "system");
+        return;
+    }
+    
+    // Check if at level cap for current tier
+    if (adventurer.level < jobTiers[currentTier].levelCap) {
+        createAIEvent(`${adventurer.name} needs to reach level ${jobTiers[currentTier].levelCap} before promotion!`, "system");
+        return;
+    }
+    
+    const promotionCost = jobTiers[currentTier].promotionCost;
+    
+    // Check if player can afford
+    if (gameState.gold < promotionCost) {
+        createAIEvent(`Not enough gold to promote ${adventurer.name}! Need ${promotionCost} gold.`, "system");
+        return;
+    }
+    
+    // Perform promotion
+    gameState.gold -= promotionCost;
+    adventurer.currentTier = nextTier;
+    adventurer.jobTitle = jobTitles[adventurer.className][nextTier - 1];
+    adventurer.levelCap = jobTiers[nextTier].levelCap;
+    
+    createAIEvent(
+        `${adventurer.name} promoted to ${adventurer.jobTitle}! (-${promotionCost} gold)`,
+        "growth"
+    );
+    
+    // Close modal if open and update UI
+    closeAdventurerModal();
+    updateUI();
+}
+
+// Enhanced training function that respects level caps
+function enhancedTrainAdventurer(adventurerId) {
+    const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+    if (!adventurer) return;
+
+    // STRICT level cap check - BLOCK training completely at cap
+    if (adventurer.level >= adventurer.levelCap) {
+        createAIEvent(`${adventurer.name} has reached the level cap (${adventurer.levelCap}) for ${jobTiers[adventurer.currentTier].name} tier! Promote to continue leveling.`, "system");
+        return; // BLOCK training completely
+    }
+
+    // Initialize training cost if not exists
+    if (!adventurer.trainingCost) {
+        adventurer.trainingCost = 25;
+    }
+
+    // Check if player can afford training
+    if (gameState.gold < adventurer.trainingCost) {
+        createAIEvent(`Not enough gold to train ${adventurer.name}! Need ${adventurer.trainingCost} gold.`, "system");
+        return;
+    }
+
+    // Deduct cost and apply training
+    gameState.gold -= adventurer.trainingCost;
+    
+    // Calculate new level and ensure it doesn't exceed cap
+    const newLevel = Math.min(adventurer.level + 0.2, adventurer.levelCap);
+    const actualGain = newLevel - adventurer.level;
+    adventurer.level = newLevel;
+    
+    // Increase cost for next training
+    adventurer.trainingCost += 5;
+
+    if (actualGain > 0) {
+        createAIEvent(
+            `${adventurer.name} trained and gained experience! (Cost: ${adventurer.trainingCost-5} gold, Next: ${adventurer.trainingCost} gold)`, 
+            "growth"
+        );
+    } else {
+        createAIEvent(
+            `${adventurer.name} trained but reached the level cap! (Cost: ${adventurer.trainingCost-5} gold)`, 
+            "growth"
+        );
+    }
+
+    closeAdventurerModal();
+    updateUI();
+}
+    
+    function hireAdventurer(adventurerId) {
+        const adventurer = recruitmentPool.find(a => a.id === adventurerId);
+        if (adventurer && gameState.gold >= adventurer.hireCost) {
+            gameState.gold -= adventurer.hireCost;
+            adventurer.hired = true;
+            hiredAdventurers.push(adventurer);
+            recruitmentPool = recruitmentPool.filter(a => a.id !== adventurerId);
+            recruitmentPool.push(generateRandomAdventurer());
+            
+            // Initialize relationships for new character
+            characterRelationships[adventurer.id] = {};
+            hiredAdventurers.forEach(otherAdv => {
+                if (otherAdv.id !== adventurer.id) {
+                    characterRelationships[adventurer.id][otherAdv.id] = Math.random() * 100;
+                    characterRelationships[otherAdv.id][adventurer.id] = Math.random() * 100;
+                }
+            });
+            
+            // Auto-generate welcome content with AI
+            setTimeout(async () => {
+                createAIEvent(`Welcome ${adventurer.name} to the guild!`, "system");
+                const welcomeMessage = await generateEnhancedAIMessage(adventurer, "general");
+                createAIMessageObject(adventurer, welcomeMessage, "general");
+            }, 1000);
+            
+            updateUI();
+        }
+    }
+    
+    // ===== PHASE 2 & 3: SUCCESS/FAILURE SYSTEM WITH RELATIONSHIPS =====
+    function completeQuest(questId) {
+        const quest = quests.find(q => q.id === questId);
+        if (!quest || !quest.running) return;
+
+        const assignedAdventurers = hiredAdventurers.filter(adv => adv.assignedQuestId === questId);
+        const baseReward = calculateQuestReward(questId);
+        
+        // PHASE 1: ADD INFLUENCE BASED ON QUEST RANK
+        const influenceGains = {
+            "E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 6
+        };
+        const influenceGain = influenceGains[quest.rank] || 1;
+        gameState.influence += influenceGain;
+
+        assignedAdventurers.forEach(adventurer => {
+            const baseExp = 0.2 + (quest.requirements.minLevel / 100);
+            
+            // PHASE 2: CALCULATE SUCCESS CHANCE
+            const successChance = calculateSuccessChance(adventurer, quest);
+            const isSuccess = Math.random() * 100 < successChance;
+            
+            // APPLY ARTIFACT BONUSES
+            let finalGold = baseReward;
+            let finalExp = baseExp;
+            
+            if (adventurer.artifact) {
+                finalGold *= adventurer.artifact.goldBonus;
+                finalExp *= adventurer.artifact.expBonus;
+            }
+            
+            // PHASE 3: APPLY RELATIONSHIP GOLD BONUSES (when paired with friends)
+            let relationshipGoldBonus = 1.0;
+            let relationshipBonusText = "";
+            
+            if (assignedAdventurers.length > 1) {
+                assignedAdventurers.forEach(otherAdv => {
+                    if (otherAdv.id !== adventurer.id) {
+                        const relationship = characterRelationships[adventurer.id]?.[otherAdv.id] || 0;
+                        if (relationship >= 50) {
+                            relationshipGoldBonus *= 1.10; // Good Friends: +10% gold
+                            relationshipBonusText = " (Friend bonus!)";
+                        }
+                        if (relationship >= 75) {
+                            relationshipGoldBonus *= 1.15; // Best Friends: +15% gold  
+                            relationshipBonusText = " (Best friend bonus!)";
+                        }
+                        if (relationship >= 100) {
+                            relationshipGoldBonus *= 1.20; // Soulmates: +20% gold
+                            relationshipBonusText = " (Soulmate bonus!)";
+                        }
+                    }
+                });
+                finalGold *= relationshipGoldBonus;
+            }
+            
+            // PHASE 3: APPLY RELATIONSHIP EXP BONUSES (when paired with friends)
+            let relationshipExpBonus = 1.0;
+            if (assignedAdventurers.length > 1) {
+                assignedAdventurers.forEach(otherAdv => {
+                    if (otherAdv.id !== adventurer.id) {
+                        const relationship = characterRelationships[adventurer.id]?.[otherAdv.id] || 0;
+                        if (relationship >= 75) {
+                            relationshipExpBonus *= 1.15; // Best Friends: +15% EXP
+                        }
+                        if (relationship >= 100) {
+                            relationshipExpBonus *= 1.20; // Soulmates: +20% EXP
+                        }
+                    }
+                });
+                finalExp *= relationshipExpBonus;
+            }
+            
+            // APPLY FAILURE PENALTY IF FAILED
+            if (!isSuccess) {
+                finalGold = Math.round(finalGold * 0.5); // 50% gold reduction
+                let failureDetails = `Base: ${baseReward} → Failed: ${finalGold} (50% penalty)`;
+                if (relationshipBonusText) failureDetails += relationshipBonusText;
+                createAIEvent(
+                    `${adventurer.name} struggled with ${quest.name} and only earned ${finalGold} gold!`, 
+                    "quest",
+                    failureDetails
+                );
+            } else {
+                finalGold = Math.round(finalGold);
+                let successDetails = `Base: ${baseReward} → Success: ${finalGold}`;
+                if (relationshipBonusText) successDetails += relationshipBonusText;
+                if (adventurer.artifact) {
+                    const goldBonus = Math.round((adventurer.artifact.goldBonus - 1) * 100);
+                    successDetails += ` + Artifact: +${goldBonus}%`;
+                }
+                createAIEvent(
+                    `${adventurer.name} successfully completed ${quest.name}!`, 
+                    "quest_success",
+                    successDetails
+                );
+            }
+            
+            gameState.gold += finalGold;
+            gameState.lifetimeEarnings += finalGold;
+            
+            adventurer.assignedQuestId = null;
+            
+            // Only gain EXP if not at level cap
+const oldLevel = Math.floor(adventurer.level);
+if (adventurer.level < adventurer.levelCap) {
+    adventurer.level = Math.min(adventurer.level + finalExp, adventurer.levelCap);
+    
+    const newLevel = Math.floor(adventurer.level);
+    if (newLevel > oldLevel) {
+        // PHASE 1: ADD INFLUENCE FOR LEVEL UPS
+        const levelsGained = newLevel - oldLevel;
+        gameState.influence += levelsGained * 2;
+        createAIEvent(`${adventurer.name} leveled up to Level ${newLevel}! Guild influence +${levelsGained * 2}`, "growth");
+    }
+} else {
+    // Already at cap - show message
+    createAIEvent(`${adventurer.name} has reached the level cap (${adventurer.levelCap}) and cannot gain more experience until promoted!`, "system");
+}
+
+const newLevel = Math.floor(adventurer.level);
+            
+            if (newLevel > oldLevel) {
+                // PHASE 1: ADD INFLUENCE FOR LEVEL UPS
+                const levelsGained = newLevel - oldLevel;
+                gameState.influence += levelsGained * 2;
+                createAIEvent(`${adventurer.name} leveled up to Level ${newLevel}! Guild influence +${levelsGained * 2}`, "growth");
+            }
+            
+            // Generate AI quest report
+            setTimeout(async () => {
+                const questReport = await generateEnhancedAIMessage(adventurer, "quest_report");
+                createAIMessageObject(adventurer, questReport, "quest_report");
+            }, 2000);
+        });
+
+        createAIEvent(`Guild influence increased by ${influenceGain}! (Total: ${gameState.influence})`, "system");
+        
+        // PHASE 4: TRACK QUEST HISTORY
+        const historyEntry = {
+            questId: quest.id,
+            questName: quest.name,
+            rank: quest.rank,
+            goldEarned: baseReward,
+            adventurers: assignedAdventurers.map(adv => adv.name),
+            timestamp: Date.now(),
+            success: true
+        };
+        
+        questHistory.unshift(historyEntry);
+        
+        // Keep only last 50 entries
+        if (questHistory.length > 50) {
+            questHistory = questHistory.slice(0, 50);
+        }
+        
+        quest.running = false;
+        updateUI();
+    }
+
+    // PHASE 2 & 3: Calculate Success Chance with Relationships
+    function calculateSuccessChance(adventurer, quest) {
+    let successChance = 80; // Base 80%
+    
+    // REMOVED level difference penalty - all levels can attempt equally
+
+      // Tier-based quest accessibility - higher tiers can attempt harder quests
+const tierBonus = (adventurer.currentTier - 1) * 5; // +5% per tier above 1
+successChance += tierBonus;
+      
+    // PHASE 3: RELATIONSHIP BONUSES (if paired with friends)
+    const assignedAdventurers = hiredAdventurers.filter(adv => adv.assignedQuestId === quest.id);
+    if (assignedAdventurers.length > 1) {
+        assignedAdventurers.forEach(otherAdv => {
+            if (otherAdv.id !== adventurer.id) {
+                const relationship = characterRelationships[adventurer.id]?.[otherAdv.id] || 0;
+                if (relationship >= 25) successChance += 5;  // Friends: +5%
+                if (relationship >= 50) successChance += 5;  // Good Friends: +10% total
+                if (relationship >= 75) successChance += 5;  // Best Friends: +15% total
+                if (relationship >= 100) successChance += 5; // Soulmates: +20% total
+            }
+        });
+    }
+    
+    // Cap between 10% and 95%
+    successChance = Math.max(10, Math.min(95, successChance));
+    
+    return successChance;
+}
+
+    // ===== ARTIFACT SYSTEM =====
+    function getRandomArtifact() {
+        const artifacts = [
+            {
+                id: 'artifact_' + Date.now() + Math.random(),
+                name: "Ancient Amulet",
+                effect: "Increases quest gold rewards by 15% and experience by 10%",
+                goldBonus: 1.15,
+                expBonus: 1.10,
+                rarity: "common"
+            },
+            {
+                id: 'artifact_' + Date.now() + Math.random(),
+                name: "Magic Crystal", 
+                effect: "Increases quest gold rewards by 10% and experience by 20%",
+                goldBonus: 1.10,
+                expBonus: 1.20,
+                rarity: "uncommon"
+            },
+            {
+                id: 'artifact_' + Date.now() + Math.random(),
+                name: "Enchanted Weapon",
+                effect: "Increases quest gold rewards by 20% and experience by 15%",
+                goldBonus: 1.20,
+                expBonus: 1.15,
+                rarity: "rare"
+            },
+            {
+                id: 'artifact_' + Date.now() + Math.random(),
+                name: "Dragon Scale Shield",
+                effect: "Increases quest gold rewards by 25% and experience by 20%",
+                goldBonus: 1.25,
+                expBonus: 1.20,
+                rarity: "epic"
+            },
+            {
+                id: 'artifact_' + Date.now() + Math.random(),
+                name: "Phoenix Feather",
+                effect: "Increases quest gold rewards by 30% and experience by 25%",
+                goldBonus: 1.30,
+                expBonus: 1.25,
+                rarity: "legendary"
+            }
+        ];
+        
+        // Weighted random based on rarity
+        const weights = { "common": 40, "uncommon": 30, "rare": 20, "epic": 8, "legendary": 2 };
+        
+        let weightedPool = [];
+        artifacts.forEach(artifact => {
+            const count = weights[artifact.rarity] || 1;
+            for (let i = 0; i < count; i++) {
+                weightedPool.push({...artifact, id: 'artifact_' + Date.now() + Math.random() + i});
+            }
+        });
+        
+        return weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    }
+
+    function triggerArtifactDiscovery(adventurer) {
+        const artifact = getRandomArtifact();
+        
+        // ALWAYS add to guild storage
+        if (!guildArtifactStorage.find(a => a.id === artifact.id)) {
+            guildArtifactStorage.push(artifact);
+        }
+        
+        createAIEvent(
+            `${adventurer.name} discovers the ${artifact.name} (${artifact.rarity}) and adds it to guild storage!`, 
+            "discovery"
+        );
+        
+        // Auto-equip ONLY if adventurer has no artifact
+        if (!adventurer.artifact) {
+            equipArtifactFromStorage(adventurer, artifact);
+        }
+        
+        updateUI();
+    }
+
+    function equipArtifactFromStorage(adventurer, artifact) {
+        // Remove from storage
+        const storageIndex = guildArtifactStorage.findIndex(a => a.id === artifact.id);
+        if (storageIndex > -1) {
+            guildArtifactStorage.splice(storageIndex, 1);
+        }
+        
+        // If already has artifact, return it to storage
+        if (adventurer.artifact) {
+            guildArtifactStorage.push(adventurer.artifact);
+            createAIEvent(`${adventurer.artifact.name} returned to guild storage`, "system");
+        }
+        
+        // Equip new artifact
+        adventurer.artifact = artifact;
+        createAIEvent(`${adventurer.name} equips the ${artifact.name}!`, "system");
+        
+        updateUI();
+    }
+
+    function unequipArtifact(adventurerId) {
+        const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+        if (adventurer && adventurer.artifact) {
+            guildArtifactStorage.push(adventurer.artifact);
+            createAIEvent(`${adventurer.artifact.name} unequipped from ${adventurer.name}`, "system");
+            adventurer.artifact = null;
+            updateUI();
+            // Keep modal open so player can equip another artifact
+            openAdventurerDetails(adventurerId);
+        }
+    }
+
+    function equipArtifactToAdventurer(adventurerId, artifactId) {
+        const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+        const artifact = guildArtifactStorage.find(a => a.id === artifactId);
+        
+        if (adventurer && artifact) {
+            equipArtifactFromStorage(adventurer, artifact);
+            // Keep modal open
+            openAdventurerDetails(adventurerId);
+        }
+    }
+
+    // ===== ADVENTURER DETAILS MODAL =====
+    function openAdventurerDetails(adventurerId) {
+    const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+    if (!adventurer) return;
+    
+    selectedAdventurerId = adventurerId;
+    
+    // Update modal header
+    document.getElementById('adventurer-modal-title').textContent = adventurer.name;
+    document.getElementById('adventurer-modal-subtitle').textContent = 
+        `Level ${adventurer.level.toFixed(1)} ${adventurer.jobTitle}`;
+    
+    // Update avatar based on class
+    const avatar = document.querySelector('.adventurer-avatar-large');
+    const avatars = {
+        'Warrior': '⚔️',
+        'Mage': '🔮', 
+        'Rogue': '🗡️',
+        'Ranger': '🏹'
+    };
+    avatar.textContent = avatars[adventurer.className] || '👤';
+    
+    // Build enhanced modal content
+    const modalContent = buildEnhancedAdventurerContent(adventurer);
+    document.getElementById('adventurer-modal-body').innerHTML = modalContent;
+    
+    // Update button states
+    updateActionButtons(adventurer);
+    
+    document.getElementById('adventurer-modal').style.display = 'flex';
+}
+
+function buildEnhancedAdventurerContent(adventurer) {
+    const levelProgress = ((adventurer.level % 1) * 100).toFixed(0);
+    
+    return `
+        <div class="adventurer-details-enhanced">
+            <!-- Basic Info Section -->
+            <div class="detail-section enhanced">
+                <h4>👤 Basic Information</h4>
+                <div class="detail-grid enhanced">
+                    <div class="detail-item enhanced">
+                        <span class="detail-label enhanced">Class:</span>
+                        <span class="detail-value enhanced">${adventurer.className}</span>
+                    </div>
+                    <div class="detail-item enhanced">
+                        <span class="detail-label enhanced">Specialization:</span>
+                        <span class="detail-value enhanced">${adventurer.specialization}</span>
+                    </div>
+                    <div class="detail-item enhanced">
+                        <span class="detail-label enhanced">Personality:</span>
+                        <span class="detail-value enhanced">${adventurer.personality}</span>
+                    </div>
+                    <div class="detail-item enhanced">
+                        <span class="detail-label enhanced">Current Tier:</span>
+                        <span class="detail-value enhanced">${jobTiers[adventurer.currentTier].name}</span>
+                    </div>
+                </div>
+                
+                <!-- Level Progress -->
+                <div class="level-progress">
+                    <div class="progress-info">
+                        <span>Level ${adventurer.level.toFixed(1)}</span>
+                        <span>Next: ${Math.ceil(adventurer.level)}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${levelProgress}%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Level ${Math.floor(adventurer.level)}</span>
+                        <span>Cap: ${adventurer.levelCap}</span>
+                    </div>
+                </div>
+            </div>
+            
+            ${getEnhancedRelationshipSection(adventurer)}
+            ${getEnhancedArtifactSection(adventurer)}
+            ${getEnhancedStorageSection(adventurer)}
+        </div>
+    `;
+}
+
+function updateActionButtons(adventurer) {
+    const assignBtn = document.getElementById('assign-quest-btn');
+    const trainBtn = document.getElementById('train-btn');
+    const promoteBtn = document.getElementById('promote-btn');
+    
+    // Fix for Assign button - only disable if adventurer is already on a quest
+    assignBtn.disabled = !!adventurer.assignedQuestId;
+    
+    // Fix for Train button - always show cost
+    trainBtn.innerHTML = `<span class="btn-icon">💪</span> Train (${adventurer.trainingCost || 25}g)`;
+    trainBtn.disabled = false; // Ensure train button is never disabled
+    
+    // Fix for Promote button - only show "Max Tier" if actually at max tier
+    const isMaxTier = adventurer.currentTier >= 5;
+    const canPromote = adventurer.level >= adventurer.levelCap && !isMaxTier;
+    
+    promoteBtn.disabled = !canPromote;
+    
+    if (isMaxTier) {
+        promoteBtn.innerHTML = `<span class="btn-icon">⭐</span> Max Tier`;
+    } else if (canPromote) {
+        promoteBtn.innerHTML = `<span class="btn-icon">⭐</span> Promote (${jobTiers[adventurer.currentTier].promotionCost}g)`;
+    } else {
+        promoteBtn.innerHTML = `<span class="btn-icon">⭐</span> Promote`;
+    }
+}
+
+function getEnhancedRelationshipSection(adventurer) {
+    let relationshipHTML = '<h4>🤝 Relationships</h4>';
+    let hasRelationships = false;
+    
+    hiredAdventurers.forEach(otherAdv => {
+        if (otherAdv.id !== adventurer.id) {
+            const relationship = characterRelationships[adventurer.id]?.[otherAdv.id] || 0;
+            if (relationship > 0) {
+                hasRelationships = true;
+                let relationshipLevel = "Acquaintance";
+                let bonusText = "";
+                
+                if (relationship >= 100) {
+                    relationshipLevel = "Soulmate";
+                    bonusText = " (+20% gold/EXP)";
+                } else if (relationship >= 75) {
+                    relationshipLevel = "Best Friends"; 
+                    bonusText = " (+15% gold/EXP)";
+                } else if (relationship >= 50) {
+                    relationshipLevel = "Good Friends";
+                    bonusText = " (+10% gold)";
+                } else if (relationship >= 25) {
+                    relationshipLevel = "Friends";
+                    bonusText = " (+5% success)";
+                }
+                
+                relationshipHTML += `
+                    <div class="relationship-item enhanced">
+                        <span class="relationship-name">${otherAdv.name}</span>
+                        <span class="relationship-level">${relationshipLevel}</span>
+                        <span class="relationship-bonus">${bonusText}</span>
+                    </div>
+                `;
+            }
+        }
+    });
+    
+    if (!hasRelationships) {
+        relationshipHTML += '<p>No significant relationships yet. Send adventurers on quests together to build friendships!</p>';
+    }
+    
+    return `
+        <div class="detail-section enhanced">
+            ${relationshipHTML}
+        </div>
+    `;
+}
+
+function getEnhancedArtifactSection(adventurer) {
+    if (!adventurer.artifact) {
+        return `
+            <div class="detail-section enhanced">
+                <h4>🏺 No Artifact Equipped</h4>
+                <div class="no-artifact">
+                    <p>This adventurer has no artifact equipped.</p>
+                    <small>Equip an artifact from guild storage to boost their performance!</small>
+                </div>
+            </div>
+        `;
+    }
+    
+    const goldBonus = Math.round((adventurer.artifact.goldBonus - 1) * 100);
+    const expBonus = Math.round((adventurer.artifact.expBonus - 1) * 100);
+    
+    return `
+        <div class="detail-section enhanced">
+            <h4>🏺 Equipped Artifact</h4>
+            <div class="artifact-equipped enhanced">
+                <div class="artifact-header enhanced">
+                    <strong>${adventurer.artifact.name}</strong> 
+                    <span class="artifact-rarity ${adventurer.artifact.rarity}">${adventurer.artifact.rarity}</span>
+                </div>
+                <p>${adventurer.artifact.effect}</p>
+                <div class="artifact-bonuses enhanced">
+                    <div class="bonus-item enhanced">💰 +${goldBonus}% Gold</div>
+                    <div class="bonus-item enhanced">⭐ +${expBonus}% EXP</div>
+                </div>
+                <button class="unequip-btn" onclick="unequipArtifact('${adventurer.id}')" style="width: 100%; margin-top: 10px;">
+                    Unequip Artifact
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function getEnhancedStorageSection(adventurer) {
+    if (guildArtifactStorage.length === 0) {
+        return `
+            <div class="detail-section enhanced">
+                <h4>📦 Guild Storage</h4>
+                <div class="empty-storage">
+                    <p>No artifacts in storage.</p>
+                    <small>Send adventurers on quests to discover artifacts!</small>
+                </div>
+            </div>
+        `;
+    }
+    
+    const storageItems = guildArtifactStorage.map(artifact => {
+        const goldBonus = Math.round((artifact.goldBonus - 1) * 100);
+        const expBonus = Math.round((artifact.expBonus - 1) * 100);
+        
+        return `
+            <div class="storage-artifact-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 5px 0; background: rgba(68,71,90,0.6); border-radius: 8px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <strong>${artifact.name}</strong>
+                        <span class="artifact-rarity ${artifact.rarity}">${artifact.rarity}</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 5px;">
+                        <span style="font-size: 0.8em; color: #f1c40f;">💰 +${goldBonus}% Gold</span>
+                        <span style="font-size: 0.8em; color: #f1c40f;">⭐ +${expBonus}% EXP</span>
+                    </div>
+                </div>
+                <button class="equip-btn" onclick="equipArtifactToAdventurer('${adventurer.id}', '${artifact.id}')" style="background: #3498db; border: none; color: white; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+                    Equip
+                </button>
+            </div>
+        `;
+    }).join('');
+    
+    return `
+        <div class="detail-section enhanced">
+            <h4>📦 Guild Storage (${guildArtifactStorage.length} artifacts)</h4>
+            <div style="max-height: 200px; overflow-y: auto; margin-top: 10px;">
+                ${storageItems}
+            </div>
+        </div>
+    `;
+}
+
+    // Send message to adventurer from details modal
+    function sendMessageToAdventurer(adventurerId) {
+        const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+        if (!adventurer) return;
+        
+        // Find or create message thread
+        let existingMessage = messages.find(msg => msg.sender === adventurer.name);
+        if (!existingMessage) {
+            existingMessage = {
+                id: 'msg_' + Date.now(),
+                sender: adventurer.name,
+                senderClass: adventurer.className,
+                content: "Click to start a conversation",
+                timestamp: Date.now(),
+                read: false,
+                chat: []
+            };
+            messages.unshift(existingMessage);
+        }
+        
+        closeAdventurerModal();
+        openMessage(existingMessage.id);
+    }
+
+    function getCurrentArtifactSection(adventurer) {
+        const goldBonus = Math.round((adventurer.artifact.goldBonus - 1) * 100);
+        const expBonus = Math.round((adventurer.artifact.expBonus - 1) * 100);
+        
+        return `
+            <div class="detail-section">
+                <h4>🏺 Equipped Artifact</h4>
+                <div class="artifact-equipped">
+                    <div class="artifact-header">
+                        <strong>${adventurer.artifact.name}</strong> 
+                        <span class="artifact-rarity ${adventurer.artifact.rarity}">${adventurer.artifact.rarity}</span>
+                    </div>
+                    <p>${adventurer.artifact.effect}</p>
+                    <div class="artifact-bonuses">
+                        <div class="bonus-item">💰 +${goldBonus}% Gold</div>
+                        <div class="bonus-item">⭐ +${expBonus}% EXP</div>
+                    </div>
+                    <button class="unequip-btn" onclick="unequipArtifact('${adventurer.id}')">
+                        Unequip Artifact
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function getNoArtifactSection(adventurer) {
+        return `
+            <div class="detail-section">
+                <h4>🏺 No Artifact Equipped</h4>
+                <div class="no-artifact">
+                    <p>This adventurer has no artifact equipped.</p>
+                    <small>Equip an artifact from guild storage below to boost their performance!</small>
+                </div>
+            </div>
+        `;
+    }
+
+    function getGuildStorageSection(adventurer) {
+        if (guildArtifactStorage.length === 0) {
+            return `
+                <div class="detail-section">
+                    <h4>📦 Guild Storage</h4>
+                    <div class="empty-storage">
+                        <p>No artifacts in storage.</p>
+                        <small>Send adventurers on quests to discover artifacts!</small>
+                    </div>
+                </div>
+            `;
+        }
+        
+        const storageItems = guildArtifactStorage.map(artifact => {
+            const goldBonus = Math.round((artifact.goldBonus - 1) * 100);
+            const expBonus = Math.round((artifact.expBonus - 1) * 100);
+            
+            return `
+                <div class="storage-artifact-item">
+                    <div class="artifact-info">
+                        <div class="artifact-header">
+                            <strong>${artifact.name}</strong> 
+                            <span class="artifact-rarity ${artifact.rarity}">${artifact.rarity}</span>
+                        </div>
+                        <div class="artifact-bonuses">
+                            <span class="bonus-item">💰 +${goldBonus}% Gold</span>
+                            <span class="bonus-item">⭐ +${expBonus}% EXP</span>
+                        </div>
+                    </div>
+                    <button class="equip-btn" onclick="equipArtifactToAdventurer('${adventurer.id}', '${artifact.id}')">
+                        Equip
+                    </button>
+                </div>
+            `;
+        }).join('');
+        
+        return `
+            <div class="detail-section">
+                <h4>📦 Guild Storage (${guildArtifactStorage.length} artifacts)</h4>
+                <div class="artifact-storage-list">
+                    ${storageItems}
+                </div>
+            </div>
+        `;
+    }
+
+    // Phase 3: Relationship Section
+    function getRelationshipSection(adventurer) {
+        let relationshipHTML = '<h4>🤝 Relationships</h4>';
+        let hasRelationships = false;
+        
+        hiredAdventurers.forEach(otherAdv => {
+            if (otherAdv.id !== adventurer.id) {
+                const relationship = characterRelationships[adventurer.id]?.[otherAdv.id] || 0;
+                if (relationship > 0) {
+                    hasRelationships = true;
+                    let relationshipLevel = "Acquaintance";
+                    let bonusText = "";
+                    
+                    if (relationship >= 100) {
+                        relationshipLevel = "Soulmate";
+                        bonusText = " (+20% gold/EXP when paired)";
+                    } else if (relationship >= 75) {
+                        relationshipLevel = "Best Friends"; 
+                        bonusText = " (+15% gold/EXP when paired)";
+                    } else if (relationship >= 50) {
+                        relationshipLevel = "Good Friends";
+                        bonusText = " (+10% gold when paired)";
+                    } else if (relationship >= 25) {
+                        relationshipLevel = "Friends";
+                        bonusText = " (+5% success when paired)";
+                    }
+                    
+                    relationshipHTML += `
+                        <div class="relationship-item">
+                            <span class="relationship-name">${otherAdv.name}</span>
+                            <span class="relationship-level">${relationshipLevel} (${Math.round(relationship)})</span>
+                            <span class="relationship-bonus">${bonusText}</span>
+                        </div>
+                    `;
+                }
+            }
+        });
+        
+        if (!hasRelationships) {
+            relationshipHTML += '<p>No significant relationships yet. Send adventurers on quests together to build friendships!</p>';
+        }
+        
+        return `
+            <div class="detail-section">
+                ${relationshipHTML}
+            </div>
+        `;
+    }
+
+    function closeAdventurerModal() {
+        document.getElementById('adventurer-modal').style.display = 'none';
+    }
+
+    function assignToQuest(adventurerId) {
+        const adventurer = hiredAdventurers.find(adv => adv.id === adventurerId);
+        if (!adventurer || adventurer.assignedQuestId) return;
+        
+        // Find available quests that this adventurer is eligible for
+        const availableQuests = quests.filter(q => 
+            q.unlocked && 
+            !q.running &&
+            adventurer.level >= q.requirements.minLevel &&
+            adventurer.level <= q.requirements.maxLevel
+        );
+        
+        if (availableQuests.length === 0) {
+            alert('No available quests for this adventurer\'s level!');
+            return;
+        }
+        
+        // Auto-assign to first available quest
+        const quest = availableQuests[0];
+        startQuest(quest.id);
+        adventurer.assignedQuestId = quest.id;
+        createAIEvent(`${adventurer.name} assigned to ${quest.name} quest!`, "quest");
+        
+        closeAdventurerModal();
+        updateUI();
+    }
+
+    // ===== QUEST DEPLOYMENT SYSTEM =====
+    function sendAllAvailableAdventurers() {
+        const availableAdventurers = hiredAdventurers.filter(adv => !adv.assignedQuestId);
+        const availableQuests = quests.filter(q => q.unlocked && !q.running);
+        
+        if (availableAdventurers.length === 0) {
+            createAIEvent("No available adventurers to send on quests!", "system");
+            return;
+        }
+        
+        if (availableQuests.length === 0) {
+            createAIEvent("No available quests to send adventurers to!", "system");
+            return;
+        }
+        
+        let deployedCount = 0;
+        
+        // Phase 3: Group adventurers by level and assign to appropriate quests, trying to pair friends
+        availableAdventurers.forEach(adventurer => {
+            // Find quests this adventurer is eligible for
+            const eligibleQuests = availableQuests.filter(quest => 
+                adventurer.level >= quest.requirements.minLevel && 
+                adventurer.level <= quest.requirements.maxLevel
+            );
+            
+            if (eligibleQuests.length > 0) {
+                // Try to pair with friends first
+                let bestQuest = null;
+                let bestCompanion = null;
+                let bestRelationship = 0;
+                
+                eligibleQuests.forEach(quest => {
+                    const assignedToQuest = hiredAdventurers.filter(adv => adv.assignedQuestId === quest.id);
+                    
+                    // Check if any friends are already on this quest
+                    assignedToQuest.forEach(companion => {
+                        const relationship = characterRelationships[adventurer.id]?.[companion.id] || 0;
+                        if (relationship > bestRelationship) {
+                            bestRelationship = relationship;
+                            bestQuest = quest;
+                            bestCompanion = companion;
+                        }
+                    });
+                });
+                
+                // If no friends found, use original logic
+                if (!bestQuest) {
+                    const questsByPriority = eligibleQuests.sort((a, b) => {
+                        const aCount = hiredAdventurers.filter(adv => adv.assignedQuestId === a.id).length;
+                        const bCount = hiredAdventurers.filter(adv => adv.assignedQuestId === b.id).length;
+                        return aCount - bCount;
+                    });
+                    bestQuest = questsByPriority[0];
+                }
+                
+                if (bestQuest) {
+                    // Start quest if not already running
+                    if (!bestQuest.running) {
+                        bestQuest.running = true;
+                    }
+                    
+                    // Assign adventurer to quest
+                    adventurer.assignedQuestId = bestQuest.id;
+                    deployedCount++;
+                    
+                    if (bestRelationship > 50) {
+                        createAIEvent(`${adventurer.name} joins ${bestCompanion.name} on ${bestQuest.name}! (Friendship bonus active)`, "quest");
+                    } else {
+                        createAIEvent(`${adventurer.name} (Level ${adventurer.level.toFixed(1)}) deployed to ${bestQuest.name}!`, "quest");
+                    }
+                }
+            }
+        });
+        
+        if (deployedCount > 0) {
+            createAIEvent(`🚀 Deployed ${deployedCount} adventurers to appropriate quests!`, "system");
+        } else {
+            createAIEvent("No adventurers meet the level requirements for available quests!", "system");
+        }
+        
+        updateUI();
+    }
+
+    function sendAdventurersToQuest(questId) {
+        const quest = quests.find(q => q.id === questId);
+        if (!quest || !quest.unlocked || quest.running) return;
+        
+        const availableAdventurers = hiredAdventurers.filter(adv => !adv.assignedQuestId);
+        const eligibleAdventurers = availableAdventurers.filter(adv => 
+            adv.level >= quest.requirements.minLevel && 
+            adv.level <= quest.requirements.maxLevel
+        );
+        
+        if (eligibleAdventurers.length === 0) {
+            createAIEvent(`No adventurers meet the level requirements (${quest.requirements.minLevel}-${quest.requirements.maxLevel}) for ${quest.name}!`, "system");
+            return;
+        }
+        
+        // Start the quest
+        quest.running = true;
+        
+        // Assign 1-2 eligible adventurers to this quest
+        const adventurersToAssign = eligibleAdventurers.slice(0, Math.min(2, eligibleAdventurers.length));
+        
+        adventurersToAssign.forEach(adventurer => {
+            adventurer.assignedQuestId = questId;
+            createAIEvent(`${adventurer.name} (Level ${adventurer.level.toFixed(1)}) sent to ${quest.name}!`, "quest");
+        });
+        
+        updateUI();
+    }
+
+    // ===== AUTOMATED SYSTEMS =====
+    function initializeAutomatedSystems() {
+        // Initialize character relationships
+        hiredAdventurers.forEach(adv => {
+            characterRelationships[adv.id] = {};
+            hiredAdventurers.forEach(otherAdv => {
+                if (adv.id !== otherAdv.id) {
+                    characterRelationships[adv.id][otherAdv.id] = Math.random() * 100;
+                }
+            });
+        });
+        
+        // Generate initial AI events
+        generateInitialEvents();
+    }
+    
+    function generateInitialEvents() {
+        const initialEvents = [
+            "The guild hall is bustling with activity as adventurers prepare for their day.",
+            "Rumors spread through town about a new dungeon discovery.",
+            "The local tavern is offering special discounts for guild members.",
+            "A mysterious stranger arrives with an urgent quest request."
+        ];
+        
+        initialEvents.forEach((event, index) => {
+            setTimeout(() => {
+                createAIEvent(event, "system");
+            }, index * 5000);
+        });
+    }
+    
+    function updateGameTime() {
+        gameState.minute += 10;
+        if (gameState.minute >= 60) {
+            gameState.minute = 0;
+            gameState.hour++;
+            if (gameState.hour >= 24) {
+                gameState.hour = 0;
+                gameState.day++;
+                triggerDailyEvents();
+            }
+        }
+        updateUI();
+    }
+    
+    function runAIAutomation() {
+        if (hiredAdventurers.length === 0) return;
+        
+        // Check for new quest opportunities
+        checkQuestProgression();
+        
+        if (Math.random() < 0.7) {
+            triggerRandomEvent();
+        }
+        
+        if (Math.random() < 0.5 && hiredAdventurers.length >= 2) {
+            triggerCharacterInteraction();
+        }
+        
+        if (Math.random() < 0.6) {
+            generateQuestUpdates();
+        }
+        
+        updateCharacterGrowth();
+    }
+    
+    function triggerRandomEvent() {
+        const events = [
+            {
+                type: "treasure",
+                weight: 0.3,
+                action: (char1) => triggerTreasureMapEvent(char1)
+            },
+            {
+                type: "training", 
+                weight: 0.4,
+                action: (char1, char2) => triggerTrainingEvent(char1, char2),
+                condition: () => hiredAdventurers.length >= 2
+            },
+            {
+                type: "artifact",
+                weight: 0.2,
+                action: (char1) => triggerArtifactDiscovery(char1)
+            },
+            {
+                type: "quest_discovery",
+                weight: 0.4,
+                action: (char1) => triggerNewQuestDiscovery(char1),
+                condition: () => availableQuestsPool.some(q => !q.unlocked)
+            }
+        ];
+        
+        // Filter events that meet conditions
+        const possibleEvents = events.filter(event => 
+            !event.condition || event.condition()
+        );
+        
+        if (possibleEvents.length === 0) return;
+        
+        // Weighted random selection
+        const totalWeight = possibleEvents.reduce((sum, event) => sum + event.weight, 0);
+        let random = Math.random() * totalWeight;
+        
+        for (const event of possibleEvents) {
+            random -= event.weight;
+            if (random <= 0) {
+                if (event.type === "training") {
+                    const [char1, char2] = getRandomAdventurers(2);
+                    event.action(char1, char2);
+                } else {
+                    const char1 = getRandomAdventurer();
+                    event.action(char1);
+                }
+                break;
+            }
+        }
+    }
+    
+    // ===== EVENT CONSEQUENCES =====
+    function triggerTreasureMapEvent(adventurer) {
+        // REAL CONSEQUENCE: Add gold to game
+        const treasureGold = 50 + Math.floor(Math.random() * 100);
+        gameState.gold += treasureGold;
+        gameState.lifetimeEarnings += treasureGold;
+        
+        createAIEvent(`${adventurer.name} finds a treasure map! Following it leads to ${treasureGold} gold!`, "treasure");
+        updateUI();
+    }
+    
+    function triggerTrainingEvent(char1, char2) {
+        // Phase 2: Give real EXP rewards
+        char1.level += 0.2;
+        char2.level += 0.2;
+        
+        // Phase 3: Improve relationship (+1 as requested)
+        updateRelationship(char1.id, char2.id, 1);
+        
+        createAIEvent(`${char1.name} and ${char2.name} train together, improving their skills!`, "interaction");
+        
+        // Generate AI messages about training
+        setTimeout(async () => {
+            const message1 = await generateEnhancedAIMessage(char1, "training");
+            createAIMessageObject(char1, message1, "training");
+        }, 2000);
+        
+        setTimeout(async () => {
+            const message2 = await generateEnhancedAIMessage(char2, "training");
+            createAIMessageObject(char2, message2, "training");
+        }, 4000);
+    }
+
+    // Phase 2: Enhanced Character Interactions with Real Rewards
+    function triggerCharacterInteraction() {
+        if (hiredAdventurers.length < 2) return;
+        
+        const [char1, char2] = getRandomAdventurers(2);
+        
+        // GIVE REAL EXP REWARD
+        char1.level += 0.1;
+        char2.level += 0.1;
+        
+        // IMPROVE RELATIONSHIP (+1 as requested)
+        updateRelationship(char1.id, char2.id, 1);
+        
+        const interactions = [
+            "training together in the courtyard",
+            "discussing strategy for upcoming quests", 
+            "sharing stories in the common room",
+            "practicing combat techniques"
+        ];
+        
+        const interaction = interactions[Math.floor(Math.random() * interactions.length)];
+        createAIEvent(`${char1.name} and ${char2.name} are ${interaction}. Both gained experience!`, "interaction");
+    }
+
+    // Phase 2: Enhanced Quest Updates with Real Rewards
+    function generateQuestUpdates() {
+        const runningQuests = quests.filter(q => q.running);
+        runningQuests.forEach(quest => {
+            const adventurer = hiredAdventurers.find(adv => adv.assignedQuestId === quest.id);
+            if (adventurer && Math.random() < 0.2) {
+                // GIVE REAL REWARDS DURING QUEST UPDATES
+                const goldReward = Math.round((5 + Math.random() * 10) * (getQuestTierMultiplier(quest.rank)) * (adventurer.level / 10));
+                const expReward = (0.05 + Math.random() * 0.05) * (getQuestTierMultiplier(quest.rank)) * (adventurer.level / 10);
+                
+                gameState.gold += goldReward;
+                adventurer.level += expReward;
+
+// CAP EXP AT LEVEL CAP
+if (adventurer.level > adventurer.levelCap) {
+    adventurer.level = adventurer.levelCap;
+}
+                
+                const updates = [
+                    `${adventurer.name} encounters unexpected challenges during the ${quest.name} but finds ${goldReward} gold!`,
+                    `${adventurer.name} makes significant progress on the ${quest.name} and gains experience!`,
+                    `${adventurer.name} discovers something interesting while working on ${quest.name} - ${goldReward} gold!`
+                ];
+                
+                const update = updates[Math.floor(Math.random() * updates.length)];
+                createAIEvent(update, "quest_update");
+            }
+        });
+    }
+
+    // HELPER FUNCTION: Get quest tier multiplier
+    function getQuestTierMultiplier(rank) {
+        const multipliers = {
+            "E": 1, "D": 1.5, "C": 2, "B": 2.5, "A": 3, "S": 4
+        };
+        return multipliers[rank] || 1;
+    }
+    
+    function createAIEvent(text, type, details = null) {
+        const event = {
+            id: 'event_' + Date.now(),
+            text: text,
+            type: type,
+            timestamp: Date.now(),
+            read: false,
+            details: details
+        };
+        
+        aiEvents.unshift(event);
+        console.log("AI Event:", text, details);
+        
+        // Update the observation panel
+        updateObservationPanel();
+        
+        // Create message from involved characters
+        if (type === "interaction" && text.includes(" and ")) {
+            setTimeout(async () => {
+                const names = text.split(" are ")[0].split(" and ");
+                if (names.length === 2) {
+                    const char1 = hiredAdventurers.find(a => a.name === names[0].trim());
+                    if (char1) {
+                        const message = await generateEnhancedAIMessage(char1, "interaction");
+                        createAIMessageObject(char1, message, "interaction");
+                    }
+                }
+            }, 3000);
+        }
+    }
+    
+    // ===== QUEST DISCOVERY SYSTEM =====
+    function triggerNewQuestDiscovery(adventurer) {
+        // Find quests that match the adventurer's level and aren't unlocked yet
+        const availableQuests = availableQuestsPool.filter(quest => 
+            !quest.unlocked && 
+            adventurer.level >= quest.requirements.minLevel &&
+            adventurer.level <= quest.requirements.maxLevel
+        );
+        
+        if (availableQuests.length === 0) return;
+        
+        const discoveredQuest = availableQuests[Math.floor(Math.random() * availableQuests.length)];
+        
+        // UNLOCK THE QUEST PERMANENTLY
+        discoveredQuest.unlocked = true;
+        
+        // Add to active quests list if not already there
+        if (!quests.find(q => q.id === discoveredQuest.id)) {
+            quests.push(discoveredQuest);
+        }
+        
+        createAIEvent(
+            `${adventurer.name} (Level ${adventurer.level.toFixed(1)}) discovers a new quest opportunity: ${discoveredQuest.name}! ` +
+            `This ${discoveredQuest.rank}-rank quest is now available in ${getLocationName(discoveredQuest.locationId)}.`, 
+            "quest_discovery"
+        );
+        
+        // Also unlock the location if needed
+        unlockLocationByLevel(adventurer.level);
+        
+        updateUI();
+    }
+
+    function unlockLocationByLevel(level) {
+        const locationLevels = {
+            "starter_shack": { min: 1, max: 9 },
+            "small_town": { min: 10, max: 19 },
+            "forest_outpost": { min: 20, max: 29 },
+            "mountain_fort": { min: 30, max: 39 },
+            "royal_city": { min: 40, max: 49 },
+            "ancient_temple": { min: 50, max: 59 },
+            "monarch_base": { min: 60, max: 999 }
+        };
+        
+        // Check if we should switch to a new location based on level
+        let highestUnlockedLocation = "starter_shack";
+        
+        Object.keys(locationLevels).forEach(locationId => {
+            if (level >= locationLevels[locationId].min) {
+                highestUnlockedLocation = locationId;
+            }
+        });
+        
+        // Auto-switch to highest unlocked location
+        if (gameState.currentLocation !== highestUnlockedLocation) {
+            gameState.currentLocation = highestUnlockedLocation;
+            createAIEvent(
+                `With adventurers reaching level ${level.toFixed(1)}, the guild expands to ${getLocationName(highestUnlockedLocation)}!`,
+                "system"
+            );
+        }
+    }
+    
+    function getLocationName(locationId) {
+        const locations = {
+            "starter_shack": "Backalley Road",
+            "small_town": "Hunter's Town", 
+            "forest_outpost": "The Capital",
+            "mountain_fort": "Royal City Line",
+            "royal_city": "Grand Citadel",
+            "ancient_temple": "Jeju Sanctuary",
+            "monarch_base": "Monarch Base"
+        };
+        return locations[locationId] || "Unknown Location";
+    }
+    
+    function checkQuestProgression() {
+        // Check if any adventurer's level unlocks new quests
+        hiredAdventurers.forEach(adventurer => {
+            availableQuestsPool.forEach(quest => {
+                if (!quest.unlocked && 
+                    adventurer.level >= quest.requirements.minLevel &&
+                    adventurer.level <= quest.requirements.maxLevel &&
+                    Math.random() < 0.2) {
+                    
+                    setTimeout(() => triggerNewQuestDiscovery(adventurer), Math.random() * 10000);
+                }
+            });
+        });
+    }
+    
+    function autoManageQuests() {
+        quests.forEach(quest => {
+            if (quest.unlocked && !quest.running && Math.random() < 0.3) {
+                const availableAdventurers = hiredAdventurers.filter(adv => !adv.assignedQuestId);
+                const eligibleAdventurers = availableAdventurers.filter(adv => 
+                    adv.level >= quest.requirements.minLevel && 
+                    adv.level <= quest.requirements.maxLevel
+                );
+                
+                if (eligibleAdventurers.length > 0) {
+                    const adventurer = eligibleAdventurers[Math.floor(Math.random() * eligibleAdventurers.length)];
+                    startQuest(quest.id);
+                    adventurer.assignedQuestId = quest.id;
+                    createAIEvent(`${adventurer.name} begins the ${quest.name} quest!`, "quest");
+                }
+            }
+            
+            // Auto-complete running quests
+            if (quest.running && Math.random() < 0.4) {
+                completeQuest(quest.id);
+            }
+        });
+    }
+    
+    function updateCharacterGrowth() {
+    hiredAdventurers.forEach(adv => {
+        // Characters gain XP from completed quests and events - USE levelCap INSTEAD OF 10
+        if (adv.level < adv.levelCap && Math.random() < 0.1) {
+            adv.level += 0.1;
+            
+            // Cap it at levelCap
+            if (adv.level > adv.levelCap) {
+                adv.level = adv.levelCap;
+            }
+            
+            if (Math.floor(adv.level) > Math.floor(adv.level - 0.1)) {
+                createAIEvent(`${adv.name} reached level ${Math.floor(adv.level)}!`, "growth");
+                
+                // Generate level up message
+                setTimeout(async () => {
+                    const message = await generateEnhancedAIMessage(adv, "training");
+                    createAIMessageObject(adv, message, "training");
+                }, 2000);
+            }
+        }
+    });
+}
+    
+    function triggerDailyEvents() {
+        createAIEvent(`A new day begins in the guild! (Day ${gameState.day})`, "system");
+        
+        hiredAdventurers.forEach((adv, index) => {
+            if (Math.random() < 0.6) {
+                setTimeout(() => generateCharacterSocialPost(adv, "daily"), index * 3000);
+            }
+        });
+    }
+
+    // ===== ENHANCED SOCIAL SYSTEM =====
+    function autoGenerateSocialContent() {
+        if (hiredAdventurers.length === 0) return;
+        
+        const now = Date.now();
+        
+        // Check if enough time has passed since last post
+        if (now - lastSocialPostTime < SOCIAL_POST_SETTINGS.cooldown) {
+            return; // Too soon, skip this cycle
+        }
+        
+        // Pick one random adventurer to potentially post
+        const randomAdventurer = getRandomAdventurer();
+        if (!randomAdventurer) return;
+        
+        // Base chance from personality, modified by global settings
+        const baseChance = personalityPostingRates[randomAdventurer.personality] || 0.5;
+        const finalChance = baseChance * SOCIAL_POST_SETTINGS.chanceMultiplier;
+        
+        if (Math.random() < finalChance) {
+            // Personality-based post type selection
+            const personalityPostTypes = {
+                brave: ["achievement", "training", "daily"],
+                cautious: ["reflection", "daily"],
+                ambitious: ["achievement", "training"],
+                loyal: ["daily", "reflection"],
+                cheerful: ["daily", "achievement", "training", "reflection"],
+                stoic: ["reflection"]
+            };
+            
+            const preferredTypes = personalityPostTypes[randomAdventurer.personality] || ["daily"];
+            const postType = preferredTypes[Math.floor(Math.random() * preferredTypes.length)];
+            
+            generateCharacterSocialPost(randomAdventurer, postType);
+            
+            // Update cooldown with some randomness
+            const randomCooldown = SOCIAL_POST_SETTINGS.minCooldown + 
+                                  Math.random() * (SOCIAL_POST_SETTINGS.maxCooldown - SOCIAL_POST_SETTINGS.minCooldown);
+            lastSocialPostTime = now;
+            
+            console.log(`📱 ${randomAdventurer.name} posted | Next post in ${Math.round(randomCooldown/1000)}s`);
+        } else {
+            // Even if they don't post, update cooldown to prevent spam checks
+            lastSocialPostTime = now - 15000; // Give 15s grace period
+        }
+    }
+    
+    function generateCharacterSocialPost(adventurer, type) {
+        const personalityFlair = {
+            brave: ["💪", "⚔️", "🔥", "🎯"],
+            cautious: ["🤔", "📚", "🔍", "🛡️"],
+            ambitious: ["🚀", "⭐", "🏆", "💎"],
+            loyal: ["🤝", "❤️", "🛡️", "🏰"],
+            cheerful: ["😊", "🎉", "✨", "🌟"],
+            stoic: ["🎭", "🌙", "⚫", "📖"]
+        };
+        
+        const textTemplates = {
+            daily: [
+                "Taking a break between quests! {flair}",
+                "Enjoying some downtime at the guild hall. {flair}",
+                "Planning my next adventure with fellow guild members. {flair}",
+                "Training hard to improve my skills! {flair}"
+            ],
+            reflection: [
+                "Reflecting on my journey as an adventurer so far... {flair}",
+                "Thinking about how much I've grown since joining the guild. {flair}",
+                "Remembering my first quest and how far I've come. {flair}"
+            ],
+            achievement: [
+                "Just completed a challenging quest! Feeling accomplished! {flair}",
+                "Leveled up my skills today! Ready for bigger challenges! {flair}",
+                "Mastered a new technique! The training paid off! {flair}"
+            ],
+            training: [
+                "Intense training session today! Pushing my limits! {flair}",
+                "Practicing new combat maneuvers with my gear. {flair}",
+                "Studying ancient texts to improve my knowledge. {flair}"
+            ],
+            discovery: [
+                "Made an incredible discovery during my exploration! {flair}",
+                "Found something amazing that could help the guild! {flair}",
+                "Uncovered secrets that have been hidden for ages! {flair}"
+            ]
+        };
+        
+        const templates = textTemplates[type] || textTemplates.daily;
+        const baseContent = templates[Math.floor(Math.random() * templates.length)];
+        
+        // Add personality-specific flair
+        const flairs = personalityFlair[adventurer.personality] || ["✨"];
+        const flair = flairs[Math.floor(Math.random() * flairs.length)];
+        const content = baseContent.replace("{flair}", flair);
+        
+        const imageData = generatePhoto();
+        
+        // Phase 4: Enhanced influence feedback
+        gameState.influence += 1;
+        
+        // Add influence gain to post content occasionally
+        let finalContent = content;
+        if (Math.random() < 0.3) {
+            finalContent += ` 🏰 +1 Guild Influence!`;
+        }
+        
+        const newPost = {
+            id: 'post_' + Date.now(),
+            author: adventurer.name,
+            authorClass: adventurer.className,
+            personality: adventurer.personality,
+            type: "photo",
+            content: finalContent,
+            imageUrl: imageData.url,
+            prompt: imageData.prompt,
+            timestamp: 0,
+            likes: Math.floor(Math.random() * 30),
+            comments: Math.floor(Math.random() * 10),
+            liked: false
+        };
+        
+        socialPosts.unshift(newPost);
+        updateSocialUI();
+        
+        // Silent influence gain notification
+        console.log(`📱 ${adventurer.name} posted: +1 influence (Total: ${gameState.influence})`);
+    }
+    
+    function autoGenerateMessages() {
+        if (hiredAdventurers.length === 0 || messages.length > 10) return;
+        
+        // Only generate messages occasionally
+        if (Math.random() < 0.3) {
+            const adventurer = getRandomAdventurer();
+            if (adventurer) {
+                // Don't generate messages for adventurers on quests
+                if (!adventurer.assignedQuestId) {
+                    generateAIMessage(adventurer, false, "general");
+                }
+            }
+        }
+    }
+    
+    // Enhanced AI Message Generation
+    function generateAIMessage(adventurer, isInitial = false, context = "general") {
+        const messageTemplates = {
+            general: [
+                "Guild Master, I wanted to discuss our upcoming missions.",
+                "Hello! I have some thoughts about guild operations.",
+                "Guild Master, I'd like your advice on something.",
+                "I have an idea that could improve our guild's efficiency.",
+                "There's something important I need to discuss with you.",
+                "I've been thinking about our strategy lately...",
+                "Could we talk about my recent performance?",
+                "I have a question about our next assignment."
+            ],
+            quest_report: [
+                "Just returned from my quest! Wanted to share the details with you.",
+                "Quest completed successfully! Here's my report, Guild Master.",
+                "Mission accomplished! I have some interesting findings to discuss.",
+                "The quest went well, and I learned some valuable information.",
+                "Successfully completed the assignment with important discoveries.",
+                "I'm back from the mission with some unexpected findings!",
+                "The quest presented some challenges, but we overcame them."
+            ],
+            interaction: [
+                "Had a great training session with the others today!",
+                "Really enjoying working with my fellow adventurers.",
+                "The team dynamics are improving with each mission.",
+                "Learned some valuable techniques from my colleagues.",
+                "The camaraderie in our guild is truly inspiring.",
+                "Working with the team has taught me so much!",
+                "Our adventurers are really coming together as a unit."
+            ],
+            problem: [
+                "Guild Master, I'm facing a challenge with my current equipment.",
+                "I could use some advice on improving my combat technique.",
+                "There's an issue with the quest parameters I wanted to discuss.",
+                "I'm struggling with a particular skill and could use guidance.",
+                "The recent missions have been more challenging than expected."
+            ]
+        };
+        
+        const templates = messageTemplates[context] || messageTemplates.general;
+        const content = isInitial ? 
+            `Greetings, Guild Master! I'm ${adventurer.name}, a ${adventurer.className}. Ready to serve the guild!` :
+            templates[Math.floor(Math.random() * templates.length)];
+        
+        // Ensure chat array is properly initialized
+        const newMessage = {
+            id: 'msg_' + Date.now() + Math.random(),
+            sender: adventurer.name,
+            senderClass: adventurer.className,
+            content: content,
+            timestamp: Date.now(),
+            read: false,
+            chat: [{  // Initialize with the first message
+                text: content,
+                sender: adventurer.name,
+                timestamp: Date.now(),
+                type: 'ai'
+            }]
+        };
+        
+        messages.unshift(newMessage);
+        updateMessagesUI();
+        
+        console.log(`💌 New message from ${adventurer.name}: "${content}"`);
+    }
+    
+    // ===== MESSAGING MODAL FUNCTIONS =====
+    function openMessage(messageId) {
+        const message = messages.find(m => m.id === messageId);
+        if (!message) return;
+        
+        currentChat = message;
+        message.read = true;
+        
+        document.getElementById('message-sender').textContent = message.sender + " (" + message.senderClass + ")";
+        updateChatDisplay();
+        document.getElementById('message-modal').style.display = 'flex';
+        
+        setTimeout(() => {
+            document.getElementById('message-input').focus();
+        }, 100);
+        
+        updateMessagesUI();
+    }
+
+    // Enhanced sendMessage function
+    async function sendMessage() {
+        const input = document.getElementById('message-input');
+        const text = input.value.trim();
+        
+        if (!text || !currentChat) return;
+        
+        // Add player message
+        currentChat.chat.push({
+            text: text,
+            sender: 'Guild Master',
+            timestamp: Date.now(),
+            type: 'player'
+        });
+        
+        input.value = '';
+        updateChatDisplay();
+        
+        // Show typing indicator
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'chat-message typing';
+        typingIndicator.innerHTML = `<div class="typing-indicator">${currentChat.sender} is typing...</div>`;
+        document.getElementById('message-chat').appendChild(typingIndicator);
+        document.getElementById('message-chat').scrollTop = document.getElementById('message-chat').scrollHeight;
+        
+        // Find the adventurer
+        const adventurer = hiredAdventurers.find(adv => adv.name === currentChat.sender);
+        
+        if (adventurer) {
+            try {
+                // Generate AI response with context analysis
+                const messageContext = analyzeMessageContext(text);
+                const aiResponse = await generateEnhancedAIMessage(adventurer, messageContext);
+                
+                // Remove typing indicator
+                typingIndicator.remove();
+                
+                // Add AI response
+                currentChat.chat.push({
+                    text: aiResponse,
+                    sender: currentChat.sender,
+                    timestamp: Date.now(),
+                    type: 'ai'
+                });
+                
+                updateChatDisplay();
+                
+                // Update relationship
+                updateRelationshipFromChat(adventurer, text.length);
+                
+            } catch (error) {
+                // Remove typing indicator
+                typingIndicator.remove();
+                
+                // Fallback response
+                const fallbackResponse = generatePersonalityBasedResponse(adventurer, "general");
+                currentChat.chat.push({
+                    text: fallbackResponse,
+                    sender: currentChat.sender,
+                    timestamp: Date.now(),
+                    type: 'ai'
+                });
+                
+                updateChatDisplay();
+            }
+        } else {
+            typingIndicator.remove();
+        }
+    }
+
+    // Update relationship from chat
+    function updateRelationshipFromChat(adventurer, messageLength) {
+        const relationshipBoost = 1.0 + Math.min(messageLength / 50, 2.0);
+        
+        hiredAdventurers.forEach(otherAdv => {
+            if (otherAdv.id !== adventurer.id) {
+                updateRelationship(adventurer.id, otherAdv.id, relationshipBoost);
+            }
+        });
+    }
+
+    // Helper function to analyze message context
+    function analyzeMessageContext(text) {
+        const lowerText = text.toLowerCase();
+        if (lowerText.includes('quest') || lowerText.includes('mission')) return 'quest_report';
+        if (lowerText.includes('train') || lowerText.includes('practice') || lowerText.includes('learn')) return 'training';
+        if (lowerText.includes('problem') || lowerText.includes('issue') || lowerText.includes('help')) return 'problem';
+        if (lowerText.includes('how') || lowerText.includes('what') || lowerText.includes('why')) return 'general';
+        return 'social';
+    }
+
+    // Update chat display
+    function updateChatDisplay() {
+        const chatContainer = document.getElementById('message-chat');
+        if (!currentChat) return;
+        
+        chatContainer.innerHTML = currentChat.chat.map(msg => {
+            return `
+                <div class="chat-message ${msg.sender === 'Guild Master' ? 'player' : 'ai'}">
+                    <p class="message-text">${msg.text}</p>
+                    <div class="message-time-small">${formatTime(msg.timestamp)}</div>
+                </div>
+            `;
+        }).join('');
+        
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function closeMessageModal() {
+        document.getElementById('message-modal').style.display = 'none';
+        currentChat = null;
+    }
+
+    // ===== HELPER FUNCTIONS =====
+    function getRandomAdventurer() {
+        return hiredAdventurers[Math.floor(Math.random() * hiredAdventurers.length)];
+    }
+    
+    function getRandomAdventurers(count) {
+        const shuffled = [...hiredAdventurers].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, count);
+    }
+    
+    function updateRelationship(charId1, charId2, change) {
+        if (characterRelationships[charId1] && characterRelationships[charId1][charId2]) {
+            characterRelationships[charId1][charId2] = Math.max(0, Math.min(100, 
+                characterRelationships[charId1][charId2] + change));
+        }
+    }
+    
+    function formatTime(timestamp) {
+        const now = Date.now();
+        const diff = now - timestamp;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+        
+        if (minutes < 1) return 'just now';
+        if (minutes < 60) return `${minutes}m ago`;
+        if (hours < 24) return `${hours}h ago`;
+        return `${days}d ago`;
+    }
+    
+    // ===== ENHANCED PHOTO SYSTEM =====
+    const photoPrompts = [
+        "A full body shot of a stunning Korean girl with a beautiful face and soft, white skin, slim figure with large round breasts, elegantly resting on a plush sofa in a luxurious, sunlit living room. She has long, flowing hair and is wearing a chic, fashionable dress.",
+        "A graceful Japanese girl with a beautiful face and porcelain skin, slim figure with large round breasts, captured in a full body shot sunbathing on a sleek lounge chair at a tropical beach. Her long hair is styled in gentle waves, and she wears a stylish resort wear cover-up.",
+        "A striking Chinese girl with a beautiful, soft-featured face and bright skin, slim figure with large round breasts, posing in a full body shot as she is lying on a bed covered in silk sheets, looking relaxed and peaceful. Her hair is long and dark, cascading around her.",
+        "An elegant American girl with beautiful features and soft, pale skin, standing in a full body shot on a wooden boardwalk at the beach, slim figure with large round breasts, taking a moment to adjust her wide-brimmed hat. She has long, vibrant hair and is dressed in a fashionable, flowing summer outfit.",
+        "A beautiful Thailand girl with radiant, white skin and a captivating face, slim figure with large round breasts, captured in a full body shot resting on a velvet sofa in a traditional, highly decorated room. She has long, dark hair and is wearing a modest yet visually rich garment that complements the decor."
+    ];
+
+    // Permanent style that gets added to EVERY prompt
+    const permanentStyle = "sophisticated, sharp focus, depth of field, 8k photo, HDR, professional lighting, taken with Canon EOS R5, DSLR, 75mm lens, vintage 35mm film style, soft natural lighting, realistic skin tones, fine grain texture, shallow depth of field, slight warm tones, authentic retro camera look, casual candid photo, lifestyle photography style, authentic natural daylight, warm real-life atmosphere, unposed moment, relaxed vibe, subtle imperfections for realism, natural depth of field, soft bokeh background, DSLR lens look, spontaneous human expressions, organic color grading, everyday snapshot feeling, high-resolution realistic detail, best-image-ever, fully-clothed, sfw, realistic, best-image ever, ultra-detailed, ultra-high realism, ultra-high detail, beautiful, cute, fresh faced, perfect body, perfect face, (masterpiece), (best quality), high quality";
+
+    // Negative prompt to avoid unwanted content
+    const permanentNegative = "naked, nsfw, nudity, nude, topless, bottomless, underwear, lingerie, cleavage, bra, panties, swimsuit, bikini, see-through, sheer, transparent, nipples, breasts, chest, crotch, genitals, penis, vagina, pubic hair, buttocks, ass, anus, sexual, erotic, sensual, suggestive, provocative, seductive, flirtatious, alluring, tempting, enticing, inviting, arousing, stimulating, nsfw words, logo, triple-breasted, username, text, subtitle, collar, title, gruesome, fused limbs, three legs, inaccurate hands, long neck, extralong neck, very long neck, incorrect fingers, blood, gore, horror, Zombie, evil, distorted thumb, distorted fingers, distorted features, photography, two-headed, distorted butt, three arms, three legs, distorted crotch, wrong anatomy, distorted anatomy, fused bodies, mutant, error, discolored, distorted nose, ugly nose, distant distorted face, distorted face, distorted eyes, distorted lips, frown, username, facebook, youtube, unhealthy, mad, unhappy, morbid, ugly philtrum, distorted philtrum, jpeg artifacts, bad anatomy, mutant, gross, horror, bad dream, horrific, terrible, ugly, scary, bloody, bad propoertions, lowres, distorted face, ugly face, blurry, bad, bad art, low quality, worst qualitybad, terrible, blood, nazi, the worst ever, ugly, very ugly, unhappy, distorted, nightmarish, worst, earings, fire, ugly, misshapen, extra limbs, extra fingers, signature, choker, bad, ugly face, distorted, long thumb, terrible, jagged, blurred, watermark, red eyes, swimming, misshapen book, misshapen, misshapen fingers, distorted fingers, wrong number of fingers, misshapen legs, distorted legs, long neck, wrong number of legs, distorted face, distorted knee, awkward, horrid, wrong number of fingers, weird neck, Blurry image, bad quality, watermark, bad image, low quality, deformed, blurry, bad art, incorrect anatomy, ugliness, ugly, horrible resolutions, low DPI, low PPI, bad character positioning, absurd anatomy, pixelization, low pixel count, blurry, low-res face, low poly, Poorly Drawn Characters, Badly Drawn Eyes, Badly Drawn Mouth, Badly Drawn Ears, Badly Drawn Nose, Badly Drawn Hands, Badly Drawn Feet, Badly Drawn Legs, Badly Drawn Hair, Badly Drawn Clothing, bad anatomy, ugly, missing arms, bad proportions, missing legs, blurry, poorly drawn feet, morbid, cloned face, extra limbs, mutated hands, cropped, disfigured, mutation, deformed, mutilated, dehydrated, body out of frame, out of frame, disfigured, bad anatomy, poorly drawn face, duplicate, cut off, poorly drawn hands, error, low contrast, signature, extra arms, underexposed, text, extra fingers, overexposed, too many fingers, extra legs, bad art, ugly, extra limbs, beginner, username, fused fingers, amateur, distorted face, worst quality, jpeg artifacts, low quality, malformed limbs, low-res, poorly Rendered face, low resolution, low saturation, bad composition, deformed body features, messed up fingers, choker, earings, messed up, poorly rendered hands";
+
+    function generatePhoto() {
+        // 1. Pick random base prompt
+        const basePrompt = photoPrompts[Math.floor(Math.random() * photoPrompts.length)];
+        
+        // 2. Combine with permanent style and negative prompt
+        const fullPrompt = `${basePrompt}, ${permanentStyle}, negative: ${permanentNegative}`;
+        
+        // 3. Encode for URL
+        const encodedPrompt = encodeURIComponent(fullPrompt);
+        const randomSeed = Math.floor(Math.random() * 1000000);
+        
+        // 4. Generate pollinations.ai URL
+        return {
+            url: `https://image.pollinations.ai/prompt/${encodedPrompt}?width=600&height=800&nologo=true&seed=${randomSeed}`,
+            prompt: fullPrompt
+        };
+    }
+    
+    // ===== SOCIAL UI FUNCTIONS =====
+    function updateSocialUI() {
+        updatePostsDisplay();
+        updateSocialStats();
+        updateAuthorFilter();
+    }
+    
+    function updatePostsDisplay() {
+        const container = document.getElementById('posts-container');
+        const authorFilter = document.getElementById('author-filter').value;
+        
+        let filteredPosts = socialPosts;
+        if (authorFilter !== 'all') {
+            filteredPosts = socialPosts.filter(post => post.author === authorFilter);
+        }
+        
+        container.innerHTML = filteredPosts.map(post => {
+            let imageHtml = '';
+            if (post.imageUrl) {
+                imageHtml = `
+                    <div class="post-image-container">
+                        <button class="regenerate-btn" onclick="regenerateImage('${post.id}')">🔄</button>
+                        <img src="${post.imageUrl}" alt="Adventurer photo" class="generated-image" 
+                             onload="this.classList.remove('loading')" 
+                             onerror="this.style.display='none'">
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="social-post" data-type="${post.type}">
+                    <div class="post-header">
+                        <div class="post-avatar">${getAvatar(post.authorClass)}</div>
+                        <div>
+                            <div class="post-author">${post.author}</div>
+                            <div class="post-class">${post.authorClass} • ${post.timestamp === 0 ? 'just now' : post.timestamp + 'm ago'}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    ${imageHtml}
+                    <div class="post-actions">
+                        <button class="post-action" onclick="likePost('${post.id}')">👍 ${post.likes}</button>
+                        <button class="post-action" onclick="commentPost('${post.id}')">💬 ${post.comments}</button>
+                        <button class="post-action" onclick="sharePost('${post.id}')">🔄 Share</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    function getAvatar(className) {
+        const avatars = {
+            'Warrior': '⚔️',
+            'Mage': '🔮',
+            'Rogue': '🗡️',
+            'Ranger': '🏹',
+            'Leader': '👑'
+        };
+        return avatars[className] || '👤';
+    }
+    
+    function updateSocialStats() {
+        document.getElementById('total-posts').textContent = socialPosts.length;
+        document.getElementById('total-users').textContent = new Set(socialPosts.map(p => p.author)).size;
+        document.getElementById('today-posts').textContent = socialPosts.filter(p => p.timestamp < 1440).length;
+    }
+    
+    function updateAuthorFilter() {
+        const filter = document.getElementById('author-filter');
+        const authors = [...new Set(socialPosts.map(p => p.author))];
+        
+        filter.innerHTML = '<option value="all">Everyone</option>' + 
+            authors.map(author => `<option value="${author}">${author}</option>`).join('');
+    }
+    
+    function likePost(postId) {
+        const post = socialPosts.find(p => p.id === postId);
+        if (post) {
+            post.likes++;
+            post.liked = true;
+            updateSocialUI();
+        }
+    }
+    
+    function commentPost(postId) {
+        alert('Comments feature coming soon!');
+    }
+    
+    function sharePost(postId) {
+        alert('Post shared!');
+    }
+    
+    function filterPosts() {
+        updateSocialUI();
+    }
+    
+    function regenerateImage(postId) {
+        const post = socialPosts.find(p => p.id === postId);
+        if (!post) return;
+        
+        const imageData = generatePhoto();
+        post.imageUrl = imageData.url + '&t=' + Date.now();
+        post.prompt = imageData.prompt;
+        updateSocialUI();
+    }
+    
+    function createPlayerPost() {
+        const content = document.getElementById('post-content').value;
+        
+        if (!content.trim()) {
+            alert('Please enter some content for your post!');
+            return;
+        }
+        
+        const imageData = generatePhoto();
+        
+        // Phase 4: Player posts give more influence
+        gameState.influence += 2;
+        
+        const newPost = {
+            id: 'player_post_' + Date.now(),
+            author: "Guild Master",
+            authorClass: "Leader",
+            type: "photo",
+            content: content + ` 🏰 +2 Guild Influence!`,
+            imageUrl: imageData.url,
+            prompt: imageData.prompt,
+            timestamp: 0,
+            likes: 0,
+            comments: 0,
+            liked: false
+        };
+        
+        socialPosts.unshift(newPost);
+        document.getElementById('post-content').value = '';
+        updateSocialUI();
+        
+        console.log(`👑 Guild Master posted: +2 influence (Total: ${gameState.influence})`);
+    }
+    
+    function generateRandomPost() {
+        if (hiredAdventurers.length === 0) return;
+        
+        const adventurer = getRandomAdventurer();
+        generateCharacterSocialPost(adventurer, "daily");
+    }
+
+    // Start the enhanced game
+    enhancedInit();
+    </script>
+</body>
+</html>
